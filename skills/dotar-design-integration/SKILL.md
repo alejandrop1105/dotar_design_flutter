@@ -1,20 +1,23 @@
 ---
 name: dotar-design-integration
-description: "Trigger: dotar_design* dependency, dotar_design_flutter git url, integrate/upgrade Dotar design, personalizar Dotar. Integrate with defaults; customize by a question round."
+description: "Trigger: integrá/usá el diseño Dotar, dotar_design* dependency, dotar_design_flutter git url, upgrade Dotar design, personalizar Dotar. Add and wire the packages with defaults; customize by questions."
 license: MIT
 metadata:
   author: "alejandrop1105"
-  version: "1.0"
+  version: "1.1"
 ---
 
 ## Activation Contract
 
 Load this skill when, in a Flutter app:
-- a `pubspec.yaml` gains, has or upgrades a dependency named `dotar_design*` or whose git `url` contains `dotar_design` (packages `dotar_menu`, `dotar_ui`, ...);
+- the user asks to use or integrate the Dotar design ("integrá el diseño Dotar", "usá el diseño Dotar", "integrate the Dotar design");
+- a `pubspec.yaml` gains, has or upgrades a dependency named `dotar_design*` or whose git `url` contains `dotar_design` (packages `dotar_theme`, `dotar_menu`, `dotar_ui`, ...);
 - the user asks to customize the Dotar design ("personalizar Dotar", "personalizar el menú", "customize dotar").
 
 ## Hard Rules
 
+- The packages come only from `https://github.com/alejandrop1105/dotar_design_flutter.git`, public: `flutter pub get` needs no credentials. Add them as in `assets/dependency.yaml`: git `url`, `path: packages/<package>`, and one `ref` shared by every Dotar package (they version in lockstep).
+- `ref` is the newest `v*` tag from `git ls-remote --tags <url>`; with no tag, the commit SHA of `refs/heads/main` from `git ls-remote <url>`. Never a branch name.
 - Read the catalog of the version the app resolves, never from memory: in `.dart_tool/package_config.json`, take the `rootUri` of a package from the `dotar_design_flutter` checkout, go up to the checkout root, and read `skills/dotar-design-integration/references/catalog.md` there. Use this skill's `references/catalog.md` only when that file is missing, and say so.
 - Configure only through the packages' public parameters. Never edit, copy or fork package code.
 - Integration asks no questions: it applies each entry's **Default integration**. Only the customization round asks.
@@ -25,22 +28,24 @@ Load this skill when, in a Flutter app:
 
 | Situation | Mode |
 |---|---|
+| App without a Dotar dependency | Add dependencies, then Default integration |
 | Dependency added, or app not yet wired to the shell | Default integration |
 | User asks to customize | Customization round |
-| Dependency upgraded (`ref` changed) | Default integration for entries new in the catalog, then offer the round for those entries only |
+| Upgrade asked, or `ref` changed | Move every Dotar `ref` together; Default integration for entries new in the catalog, then offer the round for those entries only |
 
 ## Execution Steps
 
-1. Locate and read the catalog (Hard Rules); keep only the sections of the packages the app depends on, directly or through `dotar_ui`.
-2. Default integration: for each entry in catalog order, apply its **Default integration**, deriving app data (screens, auth, logo, version, mode) from the app's code; leave an optional entry out when the app has nothing for it.
-3. Run `flutter analyze` and the app's tests.
-4. End the integration by telling the user it uses defaults and that "personalizar Dotar" starts the customization round.
-5. Customization round: walk the catalog entries in order with their **Ask**; apply only the answers that change something; rerun step 3.
+1. If the app has no Dotar dependency: resolve `ref` (Hard Rules), add `dotar_ui` when the repository has `packages/dotar_ui`, otherwise `dotar_theme` and `dotar_menu`, and run `flutter pub get`.
+2. Locate and read the catalog (Hard Rules); keep only the sections of the packages the app depends on, directly or through `dotar_ui`.
+3. Default integration: for each entry in catalog order, apply its **Default integration**, deriving app data (screens, auth, logo, version, mode, brand) from the app's code; leave an optional entry out when the app has nothing for it.
+4. Run `flutter analyze` and the app's tests.
+5. End the integration by telling the user it uses defaults and that "personalizar Dotar" starts the customization round.
+6. Customization round: walk the catalog entries in order with their **Ask**; apply only the answers that change something; rerun step 4.
 
 ## Output Contract
 
 Return:
-- Catalog used (pinned checkout path or bundled fallback) and its packages.
+- Packages and `ref` added or used, and the catalog read (pinned checkout path or bundled fallback).
 - One line per entry applied: `Class.parameter` or `Integration: ...` → `default` or the chosen value.
 - Entries left out and why.
 - Files changed and the observed result of each check.
@@ -48,4 +53,5 @@ Return:
 
 ## References
 
+- `assets/dependency.yaml` — the pubspec block for the Dotar packages.
 - `references/catalog.md` — every configurable option with its default, default integration and question; kept in step with the code by the repository's `test/integration_catalog_test.dart`.
