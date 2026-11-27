@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// the test font.
 void main() {
   setUpAll(() async {
-    final loader = FontLoader('packages/dotar_menu/PlusJakartaSans');
+    final loader = FontLoader('packages/dotar_theme/PlusJakartaSans');
     for (final weight in [
       'Regular',
       'Medium',
@@ -21,7 +21,9 @@ void main() {
       'Bold',
       'ExtraBold',
     ]) {
-      final bytes = File('fonts/PlusJakartaSans-$weight.ttf').readAsBytesSync();
+      final bytes = File(
+        '../dotar_theme/fonts/PlusJakartaSans-$weight.ttf',
+      ).readAsBytesSync();
       loader.addFont(Future.value(ByteData.sublistView(bytes)));
     }
     await loader.load();

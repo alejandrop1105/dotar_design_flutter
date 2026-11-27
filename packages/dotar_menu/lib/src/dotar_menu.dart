@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:dotar_theme/dotar_theme.dart';
+import 'package:dotar_tokens/dotar_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -9,15 +11,15 @@ import 'dotar_menu_controller.dart';
 /// The company's site, opened by the signature at the menu's foot.
 const _dotarUrl = 'http://dotarsoluciones.com.ar';
 
-/// Plus Jakarta Sans as the package bundles it (fonts/, OFL), named with the
-/// package so any app draws it without declaring the font itself.
+/// Plus Jakarta Sans as `dotar_theme` bundles it, named with that package so
+/// any app draws it without declaring the font itself.
 TextStyle _jakarta({
   required Color color,
   required double fontSize,
   FontWeight? fontWeight,
 }) => TextStyle(
-  fontFamily: 'PlusJakartaSans',
-  package: 'dotar_menu',
+  fontFamily: DotarFonts.family,
+  package: DotarFonts.package,
   color: color,
   fontSize: fontSize,
   fontWeight: fontWeight,
@@ -175,7 +177,7 @@ class _DotarMenuState extends State<DotarMenu>
     super.initState();
     _bgController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 3),
+      duration: DotarMotion.backdropLoop,
     )..repeat();
   }
 
@@ -194,7 +196,8 @@ class _DotarMenuState extends State<DotarMenu>
   Widget build(BuildContext context) {
     final brand = widget.brandColor ?? Theme.of(context).colorScheme.primary;
     final brandLight =
-        widget.brandLightColor ?? Color.lerp(brand, Colors.white, 0.2)!;
+        widget.brandLightColor ??
+        Color.lerp(brand, Colors.white, DotarOpacity.brandLightMix)!;
     final user = widget.user;
     final onLogout = widget.onLogout;
     final modeSwitch = widget.modeSwitch;
@@ -219,10 +222,10 @@ class _DotarMenuState extends State<DotarMenu>
                     math.cos(t * 2 * math.pi + 1) * 0.5,
                   ),
                   colors: const [
-                    Color(0xFF1E1E2C),
-                    Color(0xFF4A2010),
-                    Color(0xFF1E1E2C),
-                    Color(0xFF102030),
+                    DotarColors.surfaceDeep,
+                    DotarColors.gradientWarm,
+                    DotarColors.surfaceDeep,
+                    DotarColors.gradientCool,
                   ],
                   stops: [
                     0.0,
@@ -240,32 +243,39 @@ class _DotarMenuState extends State<DotarMenu>
         // Blur overlay
         Positioned.fill(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
+            filter: ImageFilter.blur(
+              sigmaX: DotarMotion.backdropBlur,
+              sigmaY: DotarMotion.backdropBlur,
+            ),
             child: Container(
-              color: const Color(0xFF1E1E2C).withValues(alpha: 0.15),
+              color: DotarColors.surfaceDeep.withValues(
+                alpha: DotarOpacity.backdropOverlay,
+              ),
             ),
           ),
         ),
         // Content
         SafeArea(
           child: SizedBox(
-            width: 240,
+            width: DotarSizes.menuWidth,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (widget.header case final header?) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: DotarSpacing.xl),
                   Center(child: header),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: DotarSpacing.xl),
                 ] else
-                  const SizedBox(height: 50),
+                  const SizedBox(height: DotarSpacing.gap),
                 if (user != null) ...[
                   _buildUser(user, brand),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: DotarSpacing.lg),
                 ],
                 if (onLogout != null)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: DotarSpacing.xxl,
+                    ),
                     child: GestureDetector(
                       onTap: () {
                         _close();
@@ -275,16 +285,20 @@ class _DotarMenuState extends State<DotarMenu>
                         children: [
                           Icon(
                             Icons.logout_rounded,
-                            color: Colors.redAccent.withValues(alpha: 0.7),
-                            size: 18,
+                            color: DotarColors.danger.withValues(
+                              alpha: DotarOpacity.danger,
+                            ),
+                            size: DotarSizes.iconSmall,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: DotarSpacing.sm),
                           Flexible(
                             child: Text(
                               widget.logoutLabel,
                               style: _jakarta(
-                                color: Colors.redAccent.withValues(alpha: 0.7),
-                                fontSize: 12,
+                                color: DotarColors.danger.withValues(
+                                  alpha: DotarOpacity.danger,
+                                ),
+                                fontSize: DotarTypography.caption,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -293,12 +307,12 @@ class _DotarMenuState extends State<DotarMenu>
                       ),
                     ),
                   ),
-                const SizedBox(height: 50),
+                const SizedBox(height: DotarSpacing.gap),
                 ..._buildEntries(widget.items, brand),
                 const Spacer(),
                 if (modeSwitch != null) _buildModeSwitch(modeSwitch),
                 ..._buildEntries(widget.bottomItems, brand, compact: true),
-                const SizedBox(height: 16),
+                const SizedBox(height: DotarSpacing.xl),
                 // DEAM-Resto #211 (S10): at the bottom, centred, with the
                 // version installed.
                 Center(
@@ -316,23 +330,26 @@ class _DotarMenuState extends State<DotarMenu>
                         child: Text(
                           'por Dotar Soluciones SAS',
                           style: _jakarta(
-                            color: Colors.white38,
-                            fontSize: 11,
+                            color: DotarColors.onDarkSubtle,
+                            fontSize: DotarTypography.tiny,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
                       if (version != null) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: DotarSpacing.xxs),
                         Text(
                           'v$version',
-                          style: _jakarta(color: Colors.white24, fontSize: 10),
+                          style: _jakarta(
+                            color: DotarColors.onDarkFaint,
+                            fontSize: DotarTypography.micro,
+                          ),
                         ),
                       ],
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: DotarSpacing.xxl),
               ],
             ),
           ),
@@ -347,16 +364,18 @@ class _DotarMenuState extends State<DotarMenu>
     final hasAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
     final subtitle = user.subtitle;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+      padding: const EdgeInsets.symmetric(horizontal: DotarSpacing.xxl),
       child: Row(
         children: [
           Container(
-            width: 60,
-            height: 60,
+            width: DotarSizes.avatar,
+            height: DotarSizes.avatar,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: brand, width: 3),
-              color: hasAvatar ? Colors.transparent : Colors.grey.shade800,
+              border: Border.all(color: brand, width: DotarSizes.avatarBorder),
+              color: hasAvatar
+                  ? Colors.transparent
+                  : DotarColors.avatarPlaceholder,
               image: hasAvatar
                   ? DecorationImage(
                       image: NetworkImage(avatarUrl),
@@ -370,14 +389,14 @@ class _DotarMenuState extends State<DotarMenu>
                     child: Text(
                       user.initials,
                       style: _jakarta(
-                        color: Colors.white,
-                        fontSize: 20,
+                        color: DotarColors.onDark,
+                        fontSize: DotarTypography.display,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
                   ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: DotarSpacing.xl),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,15 +404,18 @@ class _DotarMenuState extends State<DotarMenu>
                 Text(
                   user.name,
                   style: _jakarta(
-                    color: Colors.white,
-                    fontSize: 18,
+                    color: DotarColors.onDark,
+                    fontSize: DotarTypography.title,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 if (subtitle != null)
                   Text(
                     subtitle,
-                    style: _jakarta(color: Colors.white70, fontSize: 12),
+                    style: _jakarta(
+                      color: DotarColors.onDarkHigh,
+                      fontSize: DotarTypography.caption,
+                    ),
                   ),
               ],
             ),
@@ -444,8 +466,8 @@ class _DotarMenuState extends State<DotarMenu>
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    const Color(0xFF6C3BDB).withValues(alpha: 0.45),
-                    const Color(0xFF6C3BDB).withValues(alpha: 0.0),
+                    DotarColors.orbAccent.withValues(alpha: 0.45),
+                    DotarColors.orbAccent.withValues(alpha: 0.0),
                   ],
                 ),
               ),
@@ -503,12 +525,17 @@ class _DotarMenuState extends State<DotarMenu>
   /// A section's title, lined up with the items' icons.
   Widget _buildSectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
+      padding: const EdgeInsets.fromLTRB(
+        DotarSpacing.xxl,
+        DotarSpacing.xl,
+        DotarSpacing.xxl,
+        DotarSpacing.xxs,
+      ),
       child: Text(
         title,
         style: _jakarta(
-          color: Colors.white54,
-          fontSize: 12,
+          color: DotarColors.onDarkMuted,
+          fontSize: DotarTypography.caption,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -524,19 +551,19 @@ class _DotarMenuState extends State<DotarMenu>
   Widget _buildItem(DotarMenuItem item, Color brand, {bool compact = false}) {
     Widget content = Padding(
       padding: EdgeInsets.symmetric(
-        vertical: compact ? 10.0 : 16.0,
-        horizontal: 12.0,
+        vertical: compact ? DotarSpacing.md : DotarSpacing.xl,
+        horizontal: DotarSpacing.lg,
       ),
       child: Row(
         children: [
-          Icon(item.icon, color: Colors.white, size: 28),
-          const SizedBox(width: 16),
+          Icon(item.icon, color: DotarColors.onDark, size: DotarSizes.icon),
+          const SizedBox(width: DotarSpacing.xl),
           Flexible(
             child: Text(
               item.label,
               style: _jakarta(
-                color: Colors.white,
-                fontSize: 16,
+                color: DotarColors.onDark,
+                fontSize: DotarTypography.body,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -549,9 +576,11 @@ class _DotarMenuState extends State<DotarMenu>
       // border's width, and the label would move.
       content = DecoratedBox(
         decoration: BoxDecoration(
-          color: brand.withValues(alpha: 0.2),
-          border: Border.all(color: brand.withValues(alpha: 0.6)),
-          borderRadius: BorderRadius.circular(12),
+          color: brand.withValues(alpha: DotarOpacity.selectedFill),
+          border: Border.all(
+            color: brand.withValues(alpha: DotarOpacity.selectedBorder),
+          ),
+          borderRadius: BorderRadius.circular(DotarRadii.selection),
         ),
         child: content,
       );
@@ -564,7 +593,7 @@ class _DotarMenuState extends State<DotarMenu>
           _close();
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12.0),
+          padding: const EdgeInsets.symmetric(horizontal: DotarSpacing.lg),
           child: content,
         ),
       ),
@@ -574,11 +603,14 @@ class _DotarMenuState extends State<DotarMenu>
   Widget _buildModeSwitch(DotarMenuModeSwitch modeSwitch) {
     final isDark = modeSwitch.isDark;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 24.0),
+      padding: const EdgeInsets.symmetric(
+        vertical: DotarSpacing.xs,
+        horizontal: DotarSpacing.xxl,
+      ),
       child: Row(
         children: [
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
+            duration: DotarMotion.selection,
             transitionBuilder: (child, animation) => RotationTransition(
               turns: animation,
               child: FadeTransition(opacity: animation, child: child),
@@ -586,30 +618,32 @@ class _DotarMenuState extends State<DotarMenu>
             child: Icon(
               isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
               key: ValueKey(isDark),
-              color: isDark ? Colors.amber : Colors.white,
-              size: 28,
+              color: isDark ? DotarColors.darkModeAccent : DotarColors.onDark,
+              size: DotarSizes.icon,
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: DotarSpacing.xl),
           Expanded(
             child: Text(
               modeSwitch.label,
               style: _jakarta(
-                color: Colors.white,
-                fontSize: 16,
+                color: DotarColors.onDark,
+                fontSize: DotarTypography.body,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
           SizedBox(
-            height: 28,
+            height: DotarSizes.icon,
             child: Switch(
               value: isDark,
               onChanged: modeSwitch.onChanged,
-              activeThumbColor: Colors.amber,
-              activeTrackColor: Colors.amber.withValues(alpha: 0.3),
-              inactiveThumbColor: Colors.white70,
-              inactiveTrackColor: Colors.white24,
+              activeThumbColor: DotarColors.darkModeAccent,
+              activeTrackColor: DotarColors.darkModeAccent.withValues(
+                alpha: DotarOpacity.darkModeTrack,
+              ),
+              inactiveThumbColor: DotarColors.onDarkHigh,
+              inactiveTrackColor: DotarColors.onDarkFaint,
             ),
           ),
         ],

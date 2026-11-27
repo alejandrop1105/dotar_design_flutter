@@ -45,7 +45,7 @@ void main() {
     for (final text in texts) {
       expect(
         text.style?.fontFamily,
-        'packages/dotar_menu/PlusJakartaSans',
+        'packages/dotar_theme/PlusJakartaSans',
         reason: '"${text.data}"',
       );
     }

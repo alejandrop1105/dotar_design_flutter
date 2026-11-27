@@ -1,0 +1,41 @@
+name: dotar_theme
+description: >-
+  Dotar Soluciones' light and dark ThemeData, built from dotar_tokens, with
+  Plus Jakarta Sans bundled so no app declares the font.
+version: 0.2.2
+publish_to: none
+repository: https://github.com/alejandrop1105/dotar_design_flutter
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  dotar_tokens:
+    path: ../dotar_tokens
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  # Plus Jakarta Sans (SIL Open Font License, fonts/OFL.txt), the weights the
+  # design system draws: bundled so it looks the same offline. An app reaches
+  # it as `packages/dotar_theme/PlusJakartaSans`; the themes and the packages'
+  # styles name the package, so no app declares it.
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: fonts/PlusJakartaSans-Regular.ttf
+        - asset: fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800

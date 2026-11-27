@@ -1,3 +1,4 @@
+import 'package:dotar_tokens/dotar_tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'dotar_menu_controller.dart';
@@ -16,14 +17,14 @@ class DotarMenuShell extends StatefulWidget {
     required this.controller,
     required this.menu,
     required this.child,
-    this.duration = const Duration(milliseconds: 300),
-    this.curve = Curves.easeInOut,
-    this.slide = 250.0,
-    this.lift = 30.0,
-    this.scale = 0.85,
-    this.rotation = 0.1745,
-    this.borderRadius = 30.0,
-    this.backgroundColor = const Color(0xFF1E1E2C),
+    this.duration = DotarMotion.menuToggle,
+    this.curve = DotarMotion.menuToggleCurve,
+    this.slide = DotarShell.slide,
+    this.lift = DotarShell.lift,
+    this.scale = DotarShell.scale,
+    this.rotation = DotarShell.rotation,
+    this.borderRadius = DotarRadii.shell,
+    this.backgroundColor = DotarColors.surfaceDeep,
   });
 
   final DotarMenuController controller;
