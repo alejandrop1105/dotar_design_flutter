@@ -217,3 +217,64 @@ Every option an app configures, per package, in the order the customization roun
 - Default: `0xFF1E1E2C`, the menu's dark base.
 - Default integration: leave it.
 - Ask: Keep the menu's dark background behind the open app?
+
+## dotar_widgets: bottom bar
+
+### Integration: bottom bar
+- Default integration: when the app already has a bottom navigation (`BottomNavigationBar`, `NavigationBar` or its own), replace it with one `DotarBottomBar` keeping its tabs, their order and their navigation; otherwise none. With the curved layout, give that `Scaffold` `extendBody: true` so the page shows behind the curve.
+- Ask: Should the app have a bottom bar? On which screens?
+
+### `DotarBottomBar.style`
+- Default: `DotarBottomBarStyle.curved`.
+- Default integration: leave it.
+- Ask: Which bottom bar design: curved, as DEAM-Resto (a brand-colored bar with a notch; the selected tab rises in a circle that slides to the tapped one, the others at half opacity, labels under the icons), or pill, as InvoiceLens (a floating rounded bar; the selected tab on a soft brand circle, icons only, an optional round action button in the middle)?
+
+### `DotarBottomBar.items`
+- Default: required, at least one.
+- Default integration: the app's current bottom tabs, in order.
+- Ask: Which tabs, in what order?
+
+### `DotarBottomBarItem.icon`
+- Default: required.
+- Default integration: the icon the tab already has, else the closest `Icons.*_rounded`.
+- Ask: Any tab icon to change?
+
+### `DotarBottomBarItem.label`
+- Default: required.
+- Default integration: the tab's current title; upper case in the curved layout, as DEAM-Resto writes them ("MESAS", "PEDIDOS").
+- Ask: Any tab label to change?
+
+### `DotarBottomBar.currentIndex`
+- Default: required.
+- Default integration: the index of the tab whose route is the current one.
+- Ask: never.
+
+### `DotarBottomBar.onTap`
+- Default: required.
+- Default integration: navigate to the tab's route with the app's router (`StatefulNavigationShell.goBranch` or `context.go`).
+- Ask: never.
+
+### `DotarBottomBar.action`
+- Default: none. Pill layout only; the curved layout asserts without one.
+- Default integration: with the pill layout, the app's main create action (its `FloatingActionButton`, say) when it has one; otherwise none.
+- Ask: (pill only) A round button in the middle of the bar? What does it do?
+
+### `DotarBottomBarAction.icon`
+- Default: required with an action.
+- Default integration: the action's current icon, else `Icons.add_rounded`.
+- Ask: Which icon for the middle button?
+
+### `DotarBottomBarAction.label`
+- Default: required with an action.
+- Default integration: the action's current tooltip or name ("Nueva carga").
+- Ask: What is the middle button called (its tooltip, read aloud by screen readers)?
+
+### `DotarBottomBarAction.onPressed`
+- Default: required with an action.
+- Default integration: the app's existing handler for that action.
+- Ask: never.
+
+### `DotarBottomBar.brandColor`
+- Default: the theme's `colorScheme.primary`.
+- Default integration: leave it.
+- Ask: Keep the app's brand for the bar, or set another color?

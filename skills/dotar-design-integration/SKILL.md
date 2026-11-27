@@ -1,10 +1,10 @@
 ---
 name: dotar-design-integration
-description: "Trigger: integrá/usá el diseño Dotar, dotar_design* dependency, dotar_design_flutter git url, upgrade Dotar design, personalizar Dotar. Add and wire the packages with defaults; customize by questions."
+description: "Trigger: integrá/usá el diseño Dotar, dotar_design* dependency or git url, personalizar Dotar, barra inferior/menú de abajo curvo o píldora. Wire the packages with defaults; customize by questions."
 license: MIT
 metadata:
   author: "alejandrop1105"
-  version: "1.1"
+  version: "1.2"
 ---
 
 ## Activation Contract
@@ -12,7 +12,8 @@ metadata:
 Load this skill when, in a Flutter app:
 - the user asks to use or integrate the Dotar design ("integrá el diseño Dotar", "usá el diseño Dotar", "integrate the Dotar design");
 - a `pubspec.yaml` gains, has or upgrades a dependency named `dotar_design*` or whose git `url` contains `dotar_design` (packages `dotar_theme`, `dotar_menu`, `dotar_ui`, ...);
-- the user asks to customize the Dotar design ("personalizar Dotar", "personalizar el menú", "customize dotar").
+- the user asks to customize the Dotar design ("personalizar Dotar", "personalizar el menú", "customize dotar");
+- the user asks for a bottom bar layout ("personalicemos el menú de abajo con el diseño curvo", "barra inferior como InvoiceLens", "bottom bar pill").
 
 ## Hard Rules
 
@@ -31,11 +32,12 @@ Load this skill when, in a Flutter app:
 | App without a Dotar dependency | Add dependencies, then Default integration |
 | Dependency added, or app not yet wired to the shell | Default integration |
 | User asks to customize | Customization round |
+| User names a bottom bar layout: curved ("curvo", "como DEAM-Resto") or pill ("píldora", "como InvoiceLens") | Set `DotarBottomBar.style` to it (add the bar first by its **Integration** entry when the app has none), then offer the round for the bottom bar section only |
 | Upgrade asked, or `ref` changed | Move every Dotar `ref` together; Default integration for entries new in the catalog, then offer the round for those entries only |
 
 ## Execution Steps
 
-1. If the app has no Dotar dependency: resolve `ref` (Hard Rules), add `dotar_ui` when the repository has `packages/dotar_ui`, otherwise `dotar_theme` and `dotar_menu`, and run `flutter pub get`.
+1. If the app has no Dotar dependency: resolve `ref` (Hard Rules), add `dotar_ui` when the repository has `packages/dotar_ui`, otherwise `dotar_theme`, `dotar_menu` and `dotar_widgets`, and run `flutter pub get`. Add a package missing from an app integrated earlier, such as `dotar_widgets` for the bottom bar, with the `ref` the others use.
 2. Locate and read the catalog (Hard Rules); keep only the sections of the packages the app depends on, directly or through `dotar_ui`.
 3. Default integration: for each entry in catalog order, apply its **Default integration**, deriving app data (screens, auth, logo, version, mode, brand) from the app's code; leave an optional entry out when the app has nothing for it.
 4. Run `flutter analyze` and the app's tests.

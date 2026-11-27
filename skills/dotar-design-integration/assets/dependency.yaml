@@ -12,3 +12,8 @@ dependencies:
       url: https://github.com/alejandrop1105/dotar_design_flutter.git
       path: packages/dotar_menu
       ref: <ref>
+  dotar_widgets:
+    git:
+      url: https://github.com/alejandrop1105/dotar_design_flutter.git
+      path: packages/dotar_widgets
+      ref: <ref>
