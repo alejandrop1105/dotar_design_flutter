@@ -1,58 +1,80 @@
 import 'package:dotar_menu/dotar_menu.dart';
+import 'package:dotar_theme/dotar_theme.dart';
+import 'package:dotar_tokens/dotar_tokens.dart';
 import 'package:flutter/material.dart';
 
-void main() => runApp(const ExampleApp());
+import 'brand_picker.dart';
+import 'pages/menu_page.dart';
+import 'pages/themes_page.dart';
+import 'pages/tokens_page.dart';
 
-/// The app owns the mode; the menu's switch changes it.
-class ExampleApp extends StatefulWidget {
-  const ExampleApp({super.key});
+void main() => runApp(const PreviewApp());
 
-  @override
-  State<ExampleApp> createState() => _ExampleAppState();
+/// The pages of the preview, one menu entry each.
+enum PreviewPage {
+  tokens('Tokens', Icons.palette_rounded),
+  themes('Temas', Icons.contrast_rounded),
+  menu('Menú', Icons.menu_open_rounded);
+
+  const PreviewPage(this.label, this.icon);
+
+  final String label;
+  final IconData icon;
 }
 
-class _ExampleAppState extends State<ExampleApp> {
+/// The design system as the packages draw it now: the app owns the mode and
+/// the brand, as any Dotar app does.
+class PreviewApp extends StatefulWidget {
+  const PreviewApp({super.key});
+
+  @override
+  State<PreviewApp> createState() => _PreviewAppState();
+}
+
+class _PreviewAppState extends State<PreviewApp> {
   var _mode = ThemeMode.light;
+  var _brand = DotarColors.brandDefault;
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFFF06D42);
     return MaterialApp(
-      title: 'Dotar menu',
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: seed)),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
-          brightness: Brightness.dark,
-        ),
-      ),
+      title: 'Dotar Design',
+      debugShowCheckedModeBanner: false,
+      theme: DotarTheme.light(brand: _brand),
+      darkTheme: DotarTheme.dark(brand: _brand),
       themeMode: _mode,
-      home: HomePage(
+      home: PreviewHome(
         isDark: _mode == ThemeMode.dark,
         onModeChanged: (dark) =>
             setState(() => _mode = dark ? ThemeMode.dark : ThemeMode.light),
+        brand: _brand,
+        onBrandChanged: (brand) => setState(() => _brand = brand),
       ),
     );
   }
 }
 
-class HomePage extends StatefulWidget {
-  const HomePage({
+class PreviewHome extends StatefulWidget {
+  const PreviewHome({
     super.key,
     required this.isDark,
     required this.onModeChanged,
+    required this.brand,
+    required this.onBrandChanged,
   });
 
   final bool isDark;
   final ValueChanged<bool> onModeChanged;
+  final Color brand;
+  final ValueChanged<Color> onBrandChanged;
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<PreviewHome> createState() => _PreviewHomeState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _PreviewHomeState extends State<PreviewHome> {
   final _menu = DotarMenuController();
-  var _page = 'Inicio';
+  var _page = PreviewPage.tokens;
 
   @override
   void dispose() {
@@ -60,11 +82,15 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  void _show(String page) => setState(() => _page = page);
+  Widget _body() => switch (_page) {
+    PreviewPage.tokens => const TokensPage(),
+    PreviewPage.themes => ThemesPage(brand: widget.brand),
+    PreviewPage.menu => const MenuPage(),
+  };
 
   @override
   Widget build(BuildContext context) {
-    // Back closes the open menu instead of leaving the app.
+    final isDark = widget.isDark;
     return ListenableBuilder(
       listenable: _menu,
       builder: (context, child) => PopScope(
@@ -78,60 +104,50 @@ class _HomePageState extends State<HomePage> {
         controller: _menu,
         menu: DotarMenu(
           user: const DotarMenuUser(
-            name: 'Juan Pérez',
-            subtitle: 'Usuario / Administrador',
+            name: 'Dotar Design',
+            subtitle: 'Vista previa',
           ),
-          onLogout: () => _show('Sesión cerrada'),
-          // The current page's item is selected; loose items and sections mix.
           items: [
-            DotarMenuItem(
-              icon: Icons.dashboard_rounded,
-              label: 'Inicio',
-              onTap: () => _show('Inicio'),
-              selected: _page == 'Inicio',
-            ),
-            DotarMenuSection(
-              title: 'Operación',
-              items: [
-                DotarMenuItem(
-                  icon: Icons.bar_chart_rounded,
-                  label: 'Estadísticas',
-                  onTap: () => _show('Estadísticas'),
-                  selected: _page == 'Estadísticas',
-                ),
-                DotarMenuItem(
-                  icon: Icons.sync_rounded,
-                  label: 'Sincronizar',
-                  onTap: () => _show('Sincronizar'),
-                  selected: _page == 'Sincronizar',
-                ),
-              ],
-            ),
-          ],
-          bottomItems: [
-            DotarMenuItem(
-              icon: Icons.dns_rounded,
-              label: 'Servidor',
-              onTap: () => _show('Servidor'),
-            ),
+            for (final page in PreviewPage.values)
+              DotarMenuItem(
+                icon: page.icon,
+                label: page.label,
+                onTap: () => setState(() => _page = page),
+                selected: _page == page,
+              ),
           ],
           modeSwitch: DotarMenuModeSwitch(
-            isDark: widget.isDark,
+            isDark: isDark,
             onChanged: widget.onModeChanged,
           ),
-          version: '0.1.0',
+          version: '0.2.2',
         ),
         child: Scaffold(
           appBar: AppBar(
             leading: Builder(
               builder: (context) => IconButton(
+                tooltip: 'Menú',
                 icon: const Icon(Icons.menu_rounded),
                 onPressed: () => DotarMenuController.of(context).toggle(),
               ),
             ),
-            title: Text(_page),
+            title: Text(_page.label),
+            actions: [
+              BrandPicker(
+                brand: widget.brand,
+                onChanged: widget.onBrandChanged,
+              ),
+              IconButton(
+                tooltip: isDark ? 'Modo claro' : 'Modo oscuro',
+                icon: Icon(
+                  isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                ),
+                onPressed: () => widget.onModeChanged(!isDark),
+              ),
+              const SizedBox(width: DotarSpacing.sm),
+            ],
           ),
-          body: Center(child: Text(_page)),
+          body: _body(),
         ),
       ),
     );

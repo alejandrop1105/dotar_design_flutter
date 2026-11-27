@@ -25,11 +25,10 @@ migrate_working_dir/
 .pub/
 build/
 
-# Platform folders the example generates locally with `flutter create`.
+# Platform folders the example generates locally with `flutter create`;
+# windows/ is committed, so the preview app runs on Windows as cloned.
 example/android/
 example/ios/
 example/linux/
 example/macos/
 example/web/
-example/windows/
-example/.metadata

@@ -1,5 +1,7 @@
 name: dotar_design_example
-description: The Dotar design system's packages in a minimal app.
+description: >-
+  The Dotar design system's preview app: its tokens, both themes on sample
+  components, and the menu, as the packages draw them now.
 version: 0.1.0
 publish_to: none
 resolution: workspace
@@ -12,8 +14,14 @@ dependencies:
     sdk: flutter
   dotar_menu:
     path: ../packages/dotar_menu
+  dotar_theme:
+    path: ../packages/dotar_theme
+  dotar_tokens:
+    path: ../packages/dotar_tokens
 
 dev_dependencies:
+  flutter_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
 
 flutter:
