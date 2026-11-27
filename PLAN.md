@@ -117,7 +117,7 @@ Each phase ends with tests green and the example app running. Commit per phase w
 
 ### Phase 4: umbrella, catalog, release
 - `dotar_ui` re-exports every package.
-- `example/` becomes a catalog with one page per package.
+- `example/` becomes a catalog with one page per package. Started in Phase 2 as a Windows preview app (committed `windows/`; Tokens, Temas and Menú pages); each phase adds the pages for what it builds.
 - `docs/INTEGRATION.md` rewritten for `dotar_ui`, plus a section **Migrating from dotar_flutter_menu** (dependency swap, import swap `package:dotar_flutter_menu/dotar_flutter_menu.dart` → `package:dotar_ui/dotar_ui.dart`, font path change `packages/dotar_flutter_menu/PlusJakartaSans` → `packages/dotar_theme/PlusJakartaSans`).
 - `CHANGELOG.md`, tag `v0.3.0`.
 - **Acceptance:** a fresh app depending only on `dotar_ui` via git with `path:` resolves without credentials and renders the menu.
@@ -130,6 +130,7 @@ Add shared widgets to `dotar_widgets` only when a real app needs them, extracted
 1. **Company brand color:** today the menu takes `brand` from each app's `colorScheme.primary`. Should the system define one fixed Dotar primary, or keep it per app? (Phase 2)
    **Decided (2026-11-27):** per app, with a default of `Rgb(24, 84, 156)` (`Color(0xFF18549C)`). The default lives in the tokens (`brandDefault`) and is the primary of `DotarTheme.dark()`; the menu keeps reading `colorScheme.primary`, so apps that pass their own color keep it and the menu's own behavior is unchanged.
 2. **Light theme:** the menu is dark only; there are no light tokens yet. Define them now or later? (Phase 2)
+   **Decided (2026-11-27):** now. `DotarTheme.light()` and `DotarTheme.dark()` derive their palettes from the app's brand with `ColorScheme.fromSeed` and keep the brand itself as `primary` in both. The menu stays dark in both modes (non-goal: its look is unchanged). The owner also asked for a Windows app to see the design as it changes: `example/` is that preview from Phase 2 on (see Phase 4).
 3. **Old repository:** after `v0.3.0`, add a deprecation note in `dotar_flutter_menu`'s README pointing here? (Phase 4; it touches the other repo, so only on explicit approval.)
 
 ## 5b. Agent integration (decided 2026-11-27)

@@ -8,9 +8,23 @@ The migration from [`dotar_flutter_menu`](https://github.com/alejandrop1105/dota
 
 | Package | Content |
 |---|---|
-| [`packages/dotar_menu`](packages/dotar_menu) | The animated side menu: `DotarMenuShell`, `DotarMenu`, `DotarMenuController` and friends, moved as-is from `dotar_flutter_menu` 0.2.2 |
+| [`packages/dotar_tokens`](packages/dotar_tokens) | Every color, size, radius, duration and curve, named by role (`DotarColors`, `DotarTypography`, `DotarSpacing`, `DotarMotion`, ...). The brand default is Rgb(24, 84, 156) |
+| [`packages/dotar_theme`](packages/dotar_theme) | `DotarTheme.light()` and `DotarTheme.dark()`, built from the app's brand, and the bundled Plus Jakarta Sans |
+| [`packages/dotar_menu`](packages/dotar_menu) | The animated side menu: `DotarMenuShell`, `DotarMenu`, `DotarMenuController` and friends, drawn with the tokens |
 
-More packages (`dotar_tokens`, `dotar_theme`, `dotar_motion`, `dotar_widgets`, `dotar_ui`) arrive in the next phases of the plan.
+More packages (`dotar_motion`, `dotar_widgets`, `dotar_ui`) arrive in the next phases of the plan.
+
+Each app keeps its own brand and passes it to the themes; one that passes none gets Rgb(24, 84, 156):
+
+```dart
+MaterialApp(
+  theme: DotarTheme.light(brand: myBrand),
+  darkTheme: DotarTheme.dark(brand: myBrand),
+  themeMode: mode,
+)
+```
+
+The menu takes the theme's primary color as its brand and stays dark in both modes.
 
 ## Install
 
@@ -35,9 +49,16 @@ dependencies:
 
 The options live in [`references/catalog.md`](skills/dotar-design-integration/references/catalog.md). `test/integration_catalog_test.dart` fails when a public constructor parameter has no entry there, or an entry names a parameter that is gone, so the round always matches the code.
 
-## Example
+## Preview app
 
-`example/` is a minimal app using the packages. It carries no platform folders: add the ones to run it on with `flutter create --platforms=windows .` inside `example/` (they are git-ignored).
+`example/` is a Windows app to see the design as it stands: every token, both themes side by side on sample components, a brand picker, and the menu, which it is navigated with.
+
+```sh
+cd example
+flutter run -d windows
+```
+
+Its `windows/` folder is committed; other platforms are git-ignored and can be added with `flutter create --platforms=<platform> .` inside `example/`.
 
 ## Develop
 
@@ -47,9 +68,13 @@ The repository is a Dart pub workspace: one `flutter pub get` at the root resolv
 flutter pub get
 flutter analyze
 dart test                                 # the integration catalog
-cd packages/dotar_menu && flutter test
+# each package and the preview app test from their own folder:
+(cd packages/dotar_tokens && flutter test)
+(cd packages/dotar_theme && flutter test)
+(cd packages/dotar_menu && flutter test)
+(cd example && flutter test)
 ```
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The bundled Plus Jakarta Sans fonts keep their own license, the SIL Open Font License ([packages/dotar_menu/fonts/OFL.txt](packages/dotar_menu/fonts/OFL.txt)).
+MIT, see [LICENSE](LICENSE). The bundled Plus Jakarta Sans fonts keep their own license, the SIL Open Font License ([packages/dotar_theme/fonts/OFL.txt](packages/dotar_theme/fonts/OFL.txt)).
