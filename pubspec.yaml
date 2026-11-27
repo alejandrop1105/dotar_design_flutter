@@ -9,6 +9,7 @@ environment:
 workspace:
   - packages/dotar_tokens
   - packages/dotar_theme
+  - packages/dotar_widgets
   - packages/dotar_menu
   - example
 

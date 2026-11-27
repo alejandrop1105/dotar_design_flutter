@@ -1,0 +1,25 @@
+name: dotar_widgets
+description: >-
+  Dotar Soluciones' shared widgets, extracted from the company apps that use
+  them: bottom bars in the layouts those apps draw.
+version: 0.2.2
+publish_to: none
+repository: https://github.com/alejandrop1105/dotar_design_flutter
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  dotar_theme:
+    path: ../dotar_theme
+  dotar_tokens:
+    path: ../dotar_tokens
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
