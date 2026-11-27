@@ -128,8 +128,17 @@ Add shared widgets to `dotar_widgets` only when a real app needs them, extracted
 ## 5. Open decisions (ask the owner before the phase that needs them)
 
 1. **Company brand color:** today the menu takes `brand` from each app's `colorScheme.primary`. Should the system define one fixed Dotar primary, or keep it per app? (Phase 2)
+   **Decided (2026-11-27):** per app, with a default of `Rgb(24, 84, 156)` (`Color(0xFF18549C)`). The default lives in the tokens (`brandDefault`) and is the primary of `DotarTheme.dark()`; the menu keeps reading `colorScheme.primary`, so apps that pass their own color keep it and the menu's own behavior is unchanged.
 2. **Light theme:** the menu is dark only; there are no light tokens yet. Define them now or later? (Phase 2)
 3. **Old repository:** after `v0.3.0`, add a deprecation note in `dotar_flutter_menu`'s README pointing here? (Phase 4; it touches the other repo, so only on explicit approval.)
+
+## 5b. Agent integration (decided 2026-11-27)
+
+The owner wants the agent integrating these packages into an app to ask about every option of the component as it stands at that version, with a default configuration first and a customization round on request:
+
+- `skills/dotar-design-integration/SKILL.md` activates on a `dotar_design*` dependency or this repository's git URL. Integration applies defaults without asking; saying "personalizar Dotar" starts the question round.
+- The agent reads `references/catalog.md` from the checkout of the ref the app pins, so the questions match that version.
+- `test/integration_catalog_test.dart` (run with `dart test` at the root) fails when a public constructor parameter of any package lacks a catalog entry, or an entry names a parameter that is gone. **Every phase that adds or removes a public parameter updates the catalog**, with its default, default integration and question.
 
 ## 6. Non-goals
 

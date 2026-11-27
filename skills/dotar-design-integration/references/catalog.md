@@ -1,0 +1,208 @@
+# Integration catalog
+
+Every option an app configures, per package, in the order the customization round asks them. Each entry gives:
+
+- **Default**: what the package does when the app passes nothing.
+- **Default integration**: what the agent does without asking.
+- **Ask**: the question for the customization round; `never` means wiring the agent always does itself.
+
+`### \`Class.parameter\`` headings are checked against the code by `test/integration_catalog_test.dart`: every public constructor parameter needs one, and none may name a parameter that is gone. `### Integration:` entries are app wiring with no parameter of their own.
+
+## dotar_menu
+
+### Integration: shell placement
+- Default integration: wrap the app's home `Scaffold` (or the router's shell route) in one `DotarMenuShell`, once, above every screen that shows the menu.
+- Ask: Which screens show the menu: all of them, or only some (which)?
+
+### `DotarMenuShell.controller`
+- Default: required.
+- Default integration: one `DotarMenuController` owned by the `State` that builds the shell, disposed with it.
+- Ask: never.
+
+### `DotarMenuController.isOpen`
+- Default: `false`, the app starts with the menu closed.
+- Default integration: leave it.
+- Ask: never.
+
+### `DotarMenuScope.controller`
+- Default: the shell sets its own scope over the menu and the app.
+- Default integration: none; add a `DotarMenuScope` only when a widget above the shell needs the controller.
+- Ask: never.
+
+### `DotarMenuScope.child`
+- Default: required with a scope.
+- Default integration: none (see `DotarMenuScope.controller`).
+- Ask: never.
+
+### `DotarMenuShell.menu`
+- Default: required.
+- Default integration: a `DotarMenu` configured by the entries below.
+- Ask: never.
+
+### `DotarMenuShell.child`
+- Default: required.
+- Default integration: the app's existing `Scaffold`; it keeps its own SnackBars.
+- Ask: never.
+
+### Integration: open button
+- Default integration: an `IconButton(Icons.menu)` as the `AppBar`'s `leading`, calling `DotarMenuController.of(context).toggle()`.
+- Ask: Where does the button that opens the menu go: the AppBar's leading, or somewhere else?
+
+### Integration: back button
+- Default integration: a `PopScope` that closes the open menu instead of leaving the page (README, "The back button"); with a custom back dispatcher, check `isOpen` there instead.
+- Ask: Should back close the open menu first? Does the app have its own back dispatcher?
+
+### `DotarMenu.header`
+- Default: none, a 50 px gap.
+- Default integration: the app's logo if it has one in its assets, 72 px tall; otherwise none.
+- Ask: What goes at the top of the menu: the logo (which asset, what height), another widget, or nothing?
+
+### `DotarMenu.user`
+- Default: none, no user block.
+- Default integration: a `DotarMenuUser` from the app's signed-in user when the app has authentication; otherwise none.
+- Ask: Show the signed-in user? Where do its name, subtitle and photo come from?
+
+### `DotarMenuUser.name`
+- Default: required with a user.
+- Default integration: the signed-in user's full name.
+- Ask: Which field is the name?
+
+### `DotarMenuUser.subtitle`
+- Default: none.
+- Default integration: the user's role when the app has one.
+- Ask: What goes under the name: role, email, branch, nothing?
+
+### `DotarMenuUser.avatarUrl`
+- Default: none, the avatar shows the initials.
+- Default integration: the user's photo URL when the app has one.
+- Ask: Photo or initials? Which field holds the photo URL?
+
+### `DotarMenu.onLogout`
+- Default: none, no logout entry.
+- Default integration: the app's existing logout action when it has one.
+- Ask: Show logout? What must it do (clear session, go to login)?
+
+### `DotarMenu.logoutLabel`
+- Default: `'Cerrar Sesión'`.
+- Default integration: leave it.
+- Ask: Keep "Cerrar Sesión" or use another label?
+
+### `DotarMenu.items`
+- Default: empty.
+- Default integration: one `DotarMenuItem` per top-level screen of the app's navigation, in its current order.
+- Ask: Which entries go in the menu, in what order, and grouped into which sections?
+
+### `DotarMenuItem.icon`
+- Default: required.
+- Default integration: the icon the app already uses for that screen, else the closest `Icons.*_rounded`.
+- Ask: Any icon to change?
+
+### `DotarMenuItem.label`
+- Default: required.
+- Default integration: the screen's current title.
+- Ask: Any label to change?
+
+### `DotarMenuItem.onTap`
+- Default: required.
+- Default integration: navigate to the screen with the app's router.
+- Ask: never.
+
+### `DotarMenuItem.visible`
+- Default: `true`.
+- Default integration: the app's existing permission or setting that hides the screen, if any.
+- Ask: Does any entry depend on a permission, role or setting?
+
+### `DotarMenuItem.selected`
+- Default: `false`.
+- Default integration: `true` for the entry whose route is the current one.
+- Ask: Mark the current screen's entry as selected?
+
+### `DotarMenuSection.title`
+- Default: required with a section.
+- Default integration: no sections.
+- Ask: Section titles, if entries are grouped?
+
+### `DotarMenuSection.items`
+- Default: required with a section.
+- Default integration: no sections.
+- Ask: Which entries go in each section?
+
+### `DotarMenu.bottomItems`
+- Default: empty.
+- Default integration: settings, help or server screens, if the app has them; otherwise empty.
+- Ask: Which entries go at the bottom (settings, help, server)?
+
+### `DotarMenu.modeSwitch`
+- Default: none, no switch.
+- Default integration: a `DotarMenuModeSwitch` when the app already switches between light and dark; otherwise none.
+- Ask: Show the light/dark switch?
+
+### `DotarMenuModeSwitch.isDark`
+- Default: required with a switch.
+- Default integration: the app's current mode.
+- Ask: never.
+
+### `DotarMenuModeSwitch.onChanged`
+- Default: required with a switch.
+- Default integration: the app's existing mode setter, persisted as it already persists it.
+- Ask: never.
+
+### `DotarMenuModeSwitch.label`
+- Default: `'Modo'`.
+- Default integration: leave it.
+- Ask: Keep "Modo" or use another label?
+
+### `DotarMenu.version`
+- Default: none, no version under the signature.
+- Default integration: the app's version from `package_info_plus` if the app uses it, else its `pubspec.yaml` version.
+- Ask: Show the app's version? From where?
+
+### `DotarMenu.brandColor`
+- Default: the theme's `colorScheme.primary`.
+- Default integration: leave it, so the app's own primary color is the brand.
+- Ask: Keep the app's primary color as the brand, or set another (which)?
+
+### `DotarMenu.brandLightColor`
+- Default: `brandColor` lightened 20% toward white.
+- Default integration: leave it.
+- Ask: Keep the lightened brand for the third orb, or set another color?
+
+### `DotarMenuShell.duration`
+- Default: 300 ms.
+- Default integration: leave it.
+- Ask: Keep the 300 ms open/close?
+
+### `DotarMenuShell.curve`
+- Default: `Curves.easeInOut`.
+- Default integration: leave it.
+- Ask: Keep the easeInOut curve?
+
+### `DotarMenuShell.slide`
+- Default: 250 px right.
+- Default integration: leave it.
+- Ask: Keep the 250 px slide?
+
+### `DotarMenuShell.lift`
+- Default: 30 px up.
+- Default integration: leave it.
+- Ask: Keep the 30 px lift?
+
+### `DotarMenuShell.scale`
+- Default: 0.85.
+- Default integration: leave it.
+- Ask: Keep the open app at 85%?
+
+### `DotarMenuShell.rotation`
+- Default: 0.1745 rad (~10°).
+- Default integration: leave it.
+- Ask: Keep the ~10° tilt?
+
+### `DotarMenuShell.borderRadius`
+- Default: 30 px.
+- Default integration: leave it.
+- Ask: Keep the 30 px corners on the open app?
+
+### `DotarMenuShell.backgroundColor`
+- Default: `0xFF1E1E2C`, the menu's dark base.
+- Default integration: leave it.
+- Ask: Keep the menu's dark background behind the open app?
