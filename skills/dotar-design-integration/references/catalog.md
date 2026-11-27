@@ -8,6 +8,17 @@ Every option an app configures, per package, in the order the customization roun
 
 `### \`Class.parameter\`` headings are checked against the code by `test/integration_catalog_test.dart`: every public constructor parameter needs one, and none may name a parameter that is gone. `### Integration:` entries are app wiring with no parameter of their own.
 
+## dotar_theme
+
+### Integration: app theme
+- Default integration: `MaterialApp(theme: DotarTheme.light(brand: ...), darkTheme: DotarTheme.dark(brand: ...))`, keeping the app's own `themeMode`; drop the app's previous `ThemeData` only where these replace it.
+- Ask: Use the Dotar themes for the whole app, or keep the app's own ThemeData (the menu works with either)?
+
+### `DotarTheme.brand`
+- Default: `DotarColors.brandDefault`, Rgb(24, 84, 156) = `0xFF18549C`.
+- Default integration: the app's current primary or seed color when it has one; otherwise the default.
+- Ask: Which brand color: the app's own (which), or the Dotar default Rgb(24, 84, 156)?
+
 ## dotar_menu
 
 ### Integration: shell placement

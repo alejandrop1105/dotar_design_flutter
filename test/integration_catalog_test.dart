@@ -12,10 +12,11 @@ import 'package:test/test.dart';
 const catalogPath = 'skills/dotar-design-integration/references/catalog.md';
 
 /// Parameters that are wiring, never an app's choice.
-const ignored = {'key'};
+const ignored = {'key', 'context'};
 
-/// `Class.parameter` for every parameter of every public constructor of every
-/// public class under packages/*/lib.
+/// `Class.parameter` for every parameter of every public constructor and
+/// public static method (such as `DotarTheme.light`) of every public class
+/// under packages/*/lib.
 Set<String> publicParameters() {
   final found = <String>{};
   final sources = Directory('packages')
@@ -29,9 +30,15 @@ Set<String> publicParameters() {
       final className = type.namePart.typeName.lexeme;
       final body = type.body;
       if (className.startsWith('_') || body is! BlockClassBody) continue;
-      for (final ctor in body.members.whereType<ConstructorDeclaration>()) {
-        if (ctor.name?.lexeme.startsWith('_') ?? false) continue;
-        for (final parameter in ctor.parameters.parameters) {
+      final parameterLists = [
+        for (final ctor in body.members.whereType<ConstructorDeclaration>())
+          if (!(ctor.name?.lexeme.startsWith('_') ?? false)) ctor.parameters,
+        for (final method in body.members.whereType<MethodDeclaration>())
+          if (method.isStatic && !method.name.lexeme.startsWith('_'))
+            ?method.parameters,
+      ];
+      for (final parameters in parameterLists) {
+        for (final parameter in parameters.parameters) {
           final name = parameter.name?.lexeme;
           if (name == null || ignored.contains(name)) continue;
           found.add('$className.$name');
@@ -49,7 +56,7 @@ Set<String> catalogEntries() => RegExp(r'^### `(\w+\.\w+)`', multiLine: true)
     .toSet();
 
 void main() {
-  test('the parser finds the menu\'s public parameters', () {
+  test('the parser finds constructor and static method parameters', () {
     expect(
       publicParameters(),
       containsAll([
@@ -57,6 +64,7 @@ void main() {
         'DotarMenuShell.rotation',
         'DotarMenuItem.selected',
         'DotarMenuController.isOpen',
+        'DotarTheme.brand',
       ]),
     );
   });
