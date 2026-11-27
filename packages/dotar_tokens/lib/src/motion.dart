@@ -1,0 +1,32 @@
+import 'package:flutter/animation.dart';
+
+/// Durations, curves and effects of the signature motion.
+abstract final class DotarMotion {
+  /// Opening or closing the menu.
+  static const menuToggle = Duration(milliseconds: 300);
+  static const menuToggleCurve = Curves.easeInOut;
+
+  /// A selection or a switch changing state.
+  static const selection = Duration(milliseconds: 300);
+
+  /// One turn of the menu's animated background.
+  static const backdropLoop = Duration(seconds: 3);
+
+  /// The blur sigma over the menu's background.
+  static const backdropBlur = 25.0;
+}
+
+/// Where the open app goes when the menu shell uncovers the menu.
+abstract final class DotarShell {
+  /// How far right, in logical pixels.
+  static const slide = 250.0;
+
+  /// How far up, in logical pixels.
+  static const lift = 30.0;
+
+  /// Its size, a fraction of the screen's.
+  static const scale = 0.85;
+
+  /// Its tilt in radians, ~10°.
+  static const rotation = 0.1745;
+}
