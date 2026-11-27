@@ -18,6 +18,8 @@ dependencies:
     path: ../packages/dotar_theme
   dotar_tokens:
     path: ../packages/dotar_tokens
+  dotar_widgets:
+    path: ../packages/dotar_widgets
 
 dev_dependencies:
   flutter_test:

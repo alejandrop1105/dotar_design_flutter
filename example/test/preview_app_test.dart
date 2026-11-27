@@ -1,5 +1,6 @@
 import 'package:dotar_design_example/main.dart';
 import 'package:dotar_tokens/dotar_tokens.dart';
+import 'package:dotar_widgets/dotar_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -94,5 +95,32 @@ void main() {
     await tester.tap(find.byTooltip('Modo claro'));
     await step(tester);
     expect(themeOf(tester).brightness, Brightness.light);
+  });
+
+  testWidgets('the bottom bar page shows both layouts, live', (tester) async {
+    await pumpApp(tester);
+    await openPage(tester, 'Barra inferior');
+    final bars = tester
+        .widgetList<DotarBottomBar>(find.byType(DotarBottomBar))
+        .toList();
+    expect(bars.map((b) => b.style), [
+      DotarBottomBarStyle.curved,
+      DotarBottomBarStyle.pill,
+    ]);
+    expect(
+      find.descendant(
+        of: find.byType(DotarBottomBar).first,
+        matching: find.text('MESAS'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Nueva carga'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Historial'));
+    await step(tester);
+    final pill = tester
+        .widgetList<DotarBottomBar>(find.byType(DotarBottomBar))
+        .last;
+    expect(pill.currentIndex, 1);
   });
 }

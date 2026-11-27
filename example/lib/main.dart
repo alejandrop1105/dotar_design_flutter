@@ -4,6 +4,7 @@ import 'package:dotar_tokens/dotar_tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'brand_picker.dart';
+import 'pages/bottom_bar_page.dart';
 import 'pages/menu_page.dart';
 import 'pages/themes_page.dart';
 import 'pages/tokens_page.dart';
@@ -14,6 +15,7 @@ void main() => runApp(const PreviewApp());
 enum PreviewPage {
   tokens('Tokens', Icons.palette_rounded),
   themes('Temas', Icons.contrast_rounded),
+  bottomBar('Barra inferior', Icons.call_to_action_rounded),
   menu('Menú', Icons.menu_open_rounded);
 
   const PreviewPage(this.label, this.icon);
@@ -85,6 +87,7 @@ class _PreviewHomeState extends State<PreviewHome> {
   Widget _body() => switch (_page) {
     PreviewPage.tokens => const TokensPage(),
     PreviewPage.themes => ThemesPage(brand: widget.brand),
+    PreviewPage.bottomBar => const BottomBarPage(),
     PreviewPage.menu => const MenuPage(),
   };
 

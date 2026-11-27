@@ -11,8 +11,25 @@ The migration from [`dotar_flutter_menu`](https://github.com/alejandrop1105/dota
 | [`packages/dotar_tokens`](packages/dotar_tokens) | Every color, size, radius, duration and curve, named by role (`DotarColors`, `DotarTypography`, `DotarSpacing`, `DotarMotion`, ...). The brand default is Rgb(24, 84, 156) |
 | [`packages/dotar_theme`](packages/dotar_theme) | `DotarTheme.light()` and `DotarTheme.dark()`, built from the app's brand, and the bundled Plus Jakarta Sans |
 | [`packages/dotar_menu`](packages/dotar_menu) | The animated side menu: `DotarMenuShell`, `DotarMenu`, `DotarMenuController` and friends, drawn with the tokens |
+| [`packages/dotar_widgets`](packages/dotar_widgets) | Shared widgets extracted from the company apps: `DotarBottomBar`, in the `curved` layout of DEAM-Resto or the `pill` layout of InvoiceLens |
 
-More packages (`dotar_motion`, `dotar_widgets`, `dotar_ui`) arrive in the next phases of the plan.
+More packages (`dotar_motion`, `dotar_ui`) arrive in the next phases of the plan.
+
+```dart
+Scaffold(
+  extendBody: true, // the curved bar shows the page behind its curve
+  body: page,
+  bottomNavigationBar: DotarBottomBar(
+    style: DotarBottomBarStyle.curved, // or .pill, with an optional action
+    items: const [
+      DotarBottomBarItem(icon: Icons.grid_view_rounded, label: 'MESAS'),
+      DotarBottomBarItem(icon: Icons.receipt_long_rounded, label: 'PEDIDOS'),
+    ],
+    currentIndex: index,
+    onTap: goToTab,
+  ),
+)
+```
 
 Each app keeps its own brand and passes it to the themes; one that passes none gets Rgb(24, 84, 156):
 
@@ -51,7 +68,7 @@ The options live in [`references/catalog.md`](skills/dotar-design-integration/re
 
 ## Preview app
 
-`example/` is a Windows app to see the design as it stands: every token, both themes side by side on sample components, a brand picker, and the menu, which it is navigated with.
+`example/` is a Windows app to see the design as it stands: every token, both themes side by side on sample components, every bottom bar layout working in a phone-sized frame, a brand picker, and the menu, which it is navigated with.
 
 ```sh
 cd example
@@ -71,10 +88,11 @@ dart test                                 # the integration catalog
 # each package and the preview app test from their own folder:
 (cd packages/dotar_tokens && flutter test)
 (cd packages/dotar_theme && flutter test)
+(cd packages/dotar_widgets && flutter test)
 (cd packages/dotar_menu && flutter test)
 (cd example && flutter test)
 ```
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The bundled Plus Jakarta Sans fonts keep their own license, the SIL Open Font License ([packages/dotar_theme/fonts/OFL.txt](packages/dotar_theme/fonts/OFL.txt)).
+MIT, see [LICENSE](LICENSE). The bundled Plus Jakarta Sans fonts keep their own license, the SIL Open Font License ([packages/dotar_theme/fonts/OFL.txt](packages/dotar_theme/fonts/OFL.txt)). The curved bottom bar is ported from `curved_labeled_navigation_bar` under the BSD 2-Clause License ([packages/dotar_widgets/third_party/curved_labeled_navigation_bar/LICENSE](packages/dotar_widgets/third_party/curved_labeled_navigation_bar/LICENSE)).

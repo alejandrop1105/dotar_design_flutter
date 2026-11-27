@@ -124,6 +124,7 @@ Each phase ends with tests green and the example app running. Commit per phase w
 
 ### Phase 5: widgets (on demand only)
 Add shared widgets to `dotar_widgets` only when a real app needs them, extracted from that app, not speculatively.
+Started 2026-11-27 with `DotarBottomBar`, at the owner's request: the `curved` layout of DEAM-Resto (ported from the BSD-2 `curved_labeled_navigation_bar` it used) and the `pill` layout of InvoiceLens. The integration catalog asks which layout an app uses.
 
 ## 5. Open decisions (ask the owner before the phase that needs them)
 
