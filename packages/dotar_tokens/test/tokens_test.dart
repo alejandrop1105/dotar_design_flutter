@@ -75,4 +75,24 @@ void main() {
     expect(DotarShell.scale, 0.85);
     expect(DotarShell.rotation, 0.1745);
   });
+
+  test('bottom bars', () {
+    expect(DotarColors.barShadow, const Color(0x1A0F172A));
+    expect(DotarOpacity.inactive, 0.5);
+    expect(DotarOpacity.actionShadow, 0.35);
+    expect(DotarTypography.labelTracking, 1.0);
+    expect(DotarSizes.curvedBar, 65);
+    expect(DotarSizes.pillBar, 64);
+    expect(DotarSizes.barIcon, 26);
+    expect(DotarSizes.barAction, 56);
+    expect(DotarRadii.pill, 999);
+    expect(DotarMotion.barSelection, const Duration(milliseconds: 300));
+    expect(DotarMotion.barSelectionCurve, Curves.easeOut);
+    expect(DotarOpacity.softFill, 0.1);
+    expect(DotarSpacing.barBottom, 14);
+    expect(DotarElevation.barBlur, 30);
+    expect(DotarElevation.barOffset, 10);
+    expect(DotarElevation.actionBlur, 20);
+    expect(DotarElevation.actionOffset, 8);
+  });
 }

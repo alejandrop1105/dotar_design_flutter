@@ -34,6 +34,9 @@ abstract final class DotarColors {
 
   /// An avatar with no photo, behind its initials.
   static const avatarPlaceholder = Color(0xFF424242);
+
+  /// The soft shadow under a floating bar.
+  static const barShadow = Color(0x1A0F172A);
 }
 
 /// The opacities colors are drawn with, by role.
@@ -55,4 +58,14 @@ abstract final class DotarOpacity {
 
   /// The light/dark switch's track while dark is on.
   static const darkModeTrack = 0.3;
+
+  /// A control that is not the selected one, such as a bottom bar's other
+  /// tabs.
+  static const inactive = 0.5;
+
+  /// The brand glow under a bottom bar's action button.
+  static const actionShadow = 0.35;
+
+  /// A soft brand fill behind a selected control on a light surface.
+  static const softFill = 0.1;
 }

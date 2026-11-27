@@ -45,6 +45,13 @@ void main() {
     );
   });
 
+  group('onBrand', () {
+    test('is white on a dark brand and black on a light one', () {
+      expect(DotarTheme.onBrand(DotarColors.brandDefault), Colors.white);
+      expect(DotarTheme.onBrand(const Color(0xFFFFE082)), Colors.black);
+    });
+  });
+
   group('font', () {
     test(
       'every text style of both themes is the bundled Plus Jakarta Sans',

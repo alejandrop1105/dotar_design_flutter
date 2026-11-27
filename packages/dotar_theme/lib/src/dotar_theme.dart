@@ -21,15 +21,18 @@ abstract final class DotarTheme {
   static ThemeData dark({Color brand = DotarColors.brandDefault}) =>
       _build(brand, Brightness.dark);
 
+  /// Text and icons on [brand]: white on a dark brand, black on a light one.
+  /// The themes' `onPrimary`, and what any widget drawn on the brand uses.
+  static Color onBrand(Color brand) =>
+      ThemeData.estimateBrightnessForColor(brand) == Brightness.dark
+      ? Colors.white
+      : Colors.black;
+
   static ThemeData _build(Color brand, Brightness brightness) {
-    final onBrand =
-        ThemeData.estimateBrightnessForColor(brand) == Brightness.dark
-        ? Colors.white
-        : Colors.black;
     final scheme = ColorScheme.fromSeed(
       seedColor: brand,
       brightness: brightness,
-    ).copyWith(primary: brand, onPrimary: onBrand);
+    ).copyWith(primary: brand, onPrimary: onBrand(brand));
     return ThemeData(
       colorScheme: scheme,
       fontFamily: DotarFonts.family,

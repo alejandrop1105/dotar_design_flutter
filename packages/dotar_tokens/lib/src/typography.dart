@@ -20,4 +20,7 @@ abstract final class DotarTypography {
 
   /// Initials and other display text.
   static const display = 20.0;
+
+  /// Letter spacing of upper-case labels, such as a bottom bar's.
+  static const labelTracking = 1.0;
 }

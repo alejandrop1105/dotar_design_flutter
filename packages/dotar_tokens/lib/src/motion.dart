@@ -14,6 +14,10 @@ abstract final class DotarMotion {
 
   /// The blur sigma over the menu's background.
   static const backdropBlur = 25.0;
+
+  /// A bottom bar moving its selection to another tab.
+  static const barSelection = Duration(milliseconds: 300);
+  static const barSelectionCurve = Curves.easeOut;
 }
 
 /// Where the open app goes when the menu shell uncovers the menu.
