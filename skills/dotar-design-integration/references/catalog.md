@@ -278,3 +278,54 @@ Every option an app configures, per package, in the order the customization roun
 - Default: the theme's `colorScheme.primary`.
 - Default integration: leave it.
 - Ask: Keep the app's brand for the bar, or set another color?
+
+## dotar_widgets: animated number
+
+### Integration: animated number
+- Default integration: none; an app opts in number by number. When asked, wrap the `Text` that shows each chosen number in a `DotarAnimatedNumber`, keeping the app's formatter and style.
+- Ask: Which numbers should count to their new value when they change (totals, prices, quantities, stock)?
+
+### `DotarAnimatedNumber.value`
+- Default: required.
+- Default integration: the number the `Text` showed, as a `double`.
+- Ask: never.
+
+### `DotarAnimatedNumber.formatValue`
+- Default: two decimals.
+- Default integration: the formatter the app already uses for that number (a currency `NumberFormat`, say).
+- Ask: Keep the format the app shows now?
+
+### `DotarAnimatedNumber.style`
+- Default: the surrounding text style.
+- Default integration: the style the `Text` had.
+- Ask: never.
+
+### `DotarAnimatedNumber.prefix`
+- Default: none.
+- Default integration: what the app printed before the number, when its formatter does not.
+- Ask: never.
+
+### `DotarAnimatedNumber.suffix`
+- Default: none.
+- Default integration: what the app printed after the number, when its formatter does not.
+- Ask: never.
+
+### `DotarAnimatedNumber.textAlign`
+- Default: the surrounding alignment.
+- Default integration: the alignment the `Text` had.
+- Ask: never.
+
+### `DotarAnimatedNumber.duration`
+- Default: `DotarMotion.numberChange`, 400 ms, as DEAM-Resto.
+- Default integration: leave it.
+- Ask: How long should the count take? (0.4 s by default.)
+
+### `DotarAnimatedNumber.curve`
+- Default: `DotarMotion.numberChangeCurve`, easeOutCubic.
+- Default integration: leave it.
+- Ask: never.
+
+### `DotarAnimatedNumber.maxWidth`
+- Default: none, the width the number needs.
+- Default integration: none.
+- Ask: Should the number have a maximum width, shrinking to fit instead of overflowing? A width in centimeters is `N * DotarSizes.perCentimeter` (3 cm ≈ 113 logical px).
