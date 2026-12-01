@@ -123,4 +123,16 @@ void main() {
         .last;
     expect(pill.currentIndex, 1);
   });
+
+  testWidgets('the numbers page counts to each new total', (tester) async {
+    await pumpApp(tester);
+    await openPage(tester, 'Números');
+    expect(find.byType(DotarAnimatedNumber), findsNWidgets(2));
+    expect(find.text(r'$ 1250.00'), findsNWidgets(2));
+    await tester.tap(find.text('Agregar \$ 3500'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(r'$ 4750.00'), findsNothing);
+    await step(tester);
+    expect(find.text(r'$ 4750.00'), findsNWidgets(2));
+  });
 }

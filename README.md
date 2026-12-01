@@ -11,7 +11,7 @@ The migration from [`dotar_flutter_menu`](https://github.com/alejandrop1105/dota
 | [`packages/dotar_tokens`](packages/dotar_tokens) | Every color, size, radius, duration and curve, named by role (`DotarColors`, `DotarTypography`, `DotarSpacing`, `DotarMotion`, ...). The brand default is Rgb(24, 84, 156) |
 | [`packages/dotar_theme`](packages/dotar_theme) | `DotarTheme.light()` and `DotarTheme.dark()`, built from the app's brand, and the bundled Plus Jakarta Sans |
 | [`packages/dotar_menu`](packages/dotar_menu) | The animated side menu: `DotarMenuShell`, `DotarMenu`, `DotarMenuController` and friends, drawn with the tokens |
-| [`packages/dotar_widgets`](packages/dotar_widgets) | Shared widgets extracted from the company apps: `DotarBottomBar`, in the `curved` layout of DEAM-Resto or the `pill` layout of InvoiceLens |
+| [`packages/dotar_widgets`](packages/dotar_widgets) | Shared widgets extracted from the company apps: `DotarBottomBar`, in the `curved` layout of DEAM-Resto or the `pill` layout of InvoiceLens; `DotarAnimatedNumber`, a number that counts to its new value, as DEAM-Resto's totals (`maxWidth: 3 * DotarSizes.perCentimeter` holds it to 3 cm) |
 
 More packages (`dotar_motion`, `dotar_ui`) arrive in the next phases of the plan.
 
@@ -68,7 +68,7 @@ The options live in [`references/catalog.md`](skills/dotar-design-integration/re
 
 ## Preview app
 
-`example/` is a Windows app to see the design as it stands: every token, both themes side by side on sample components, every bottom bar layout working in a phone-sized frame, a brand picker, and the menu, which it is navigated with.
+`example/` is a Windows app to see the design as it stands: every token, both themes side by side on sample components, every bottom bar layout working in a phone-sized frame, animated numbers, a brand picker, and the menu, which it is navigated with.
 
 ```sh
 cd example

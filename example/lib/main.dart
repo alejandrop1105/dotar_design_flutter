@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'brand_picker.dart';
 import 'pages/bottom_bar_page.dart';
 import 'pages/menu_page.dart';
+import 'pages/numbers_page.dart';
 import 'pages/themes_page.dart';
 import 'pages/tokens_page.dart';
 
@@ -16,6 +17,7 @@ enum PreviewPage {
   tokens('Tokens', Icons.palette_rounded),
   themes('Temas', Icons.contrast_rounded),
   bottomBar('Barra inferior', Icons.call_to_action_rounded),
+  numbers('Números', Icons.onetwothree_rounded),
   menu('Menú', Icons.menu_open_rounded);
 
   const PreviewPage(this.label, this.icon);
@@ -88,6 +90,7 @@ class _PreviewHomeState extends State<PreviewHome> {
     PreviewPage.tokens => const TokensPage(),
     PreviewPage.themes => ThemesPage(brand: widget.brand),
     PreviewPage.bottomBar => const BottomBarPage(),
+    PreviewPage.numbers => const NumbersPage(),
     PreviewPage.menu => const MenuPage(),
   };
 
