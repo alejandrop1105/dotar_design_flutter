@@ -95,4 +95,10 @@ void main() {
     expect(DotarElevation.actionBlur, 20);
     expect(DotarElevation.actionOffset, 8);
   });
+
+  test('animated numbers', () {
+    expect(DotarMotion.numberChange, const Duration(milliseconds: 400));
+    expect(DotarMotion.numberChangeCurve, Curves.easeOutCubic);
+    expect(DotarSizes.perCentimeter, closeTo(37.8, 0.01));
+  });
 }

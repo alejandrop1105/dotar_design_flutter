@@ -18,6 +18,11 @@ abstract final class DotarMotion {
   /// A bottom bar moving its selection to another tab.
   static const barSelection = Duration(milliseconds: 300);
   static const barSelectionCurve = Curves.easeOut;
+
+  /// A number counting from its old value to its new one, as DEAM-Resto's
+  /// totals do.
+  static const numberChange = Duration(milliseconds: 400);
+  static const numberChangeCurve = Curves.easeOutCubic;
 }
 
 /// Where the open app goes when the menu shell uncovers the menu.

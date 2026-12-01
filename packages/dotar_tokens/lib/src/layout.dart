@@ -43,6 +43,10 @@ abstract final class DotarSizes {
 
   /// A bottom bar's round action button.
   static const barAction = 56.0;
+
+  /// Logical pixels in a centimeter: Flutter's nominal 96 per inch. A size
+  /// asked in centimeters, "no more than 3 cm", is `3 * perCentimeter`.
+  static const perCentimeter = 96 / 2.54;
 }
 
 /// Shadows of floating elements, in logical pixels.
