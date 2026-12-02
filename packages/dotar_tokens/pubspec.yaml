@@ -2,7 +2,7 @@ name: dotar_tokens
 description: >-
   Dotar Soluciones' design tokens: the colors, type scale, spacing, sizes,
   radii and motion every Dotar package and app reads, named by role.
-version: 0.3.0
+version: 0.4.0
 publish_to: none
 repository: https://github.com/alejandrop1105/dotar_design_flutter
 resolution: workspace

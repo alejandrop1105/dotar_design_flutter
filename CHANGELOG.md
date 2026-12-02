@@ -6,10 +6,11 @@ Every package in this workspace shares one version, and each release is a `v*` t
 |---|---|---|
 | 0.3.0 | `v0.3.0` | `7262c639553c026fb33b2d25476cacdc76edbfb3` |
 
-## Unreleased
+## 0.4.0
 
 ### dotar_menu
 - `DotarMenuShell.openOnSwipe` (default `true`): with the menu closed, a swipe right on the app opens it, following the finger like the swipe left that closes it. It is on by default, so an app upgrading gets the gesture without changing code; pass `openOnSwipe: false` to keep the menu opening only by its button. A swipe left with the menu closed does nothing, and horizontal scrollables inside the app keep their own drags.
+- Fix: the app under the shell keeps its state (text typed, scroll positions, any `State`) while the menu opens, closes or follows a swipe; before, every move rebuilt it from scratch.
 
 ## 0.3.0
 

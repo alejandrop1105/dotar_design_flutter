@@ -2,7 +2,7 @@ name: dotar_widgets
 description: >-
   Dotar Soluciones' shared widgets, extracted from the company apps that use
   them: bottom bars in the layouts those apps draw.
-version: 0.3.0
+version: 0.4.0
 publish_to: none
 repository: https://github.com/alejandrop1105/dotar_design_flutter
 resolution: workspace
