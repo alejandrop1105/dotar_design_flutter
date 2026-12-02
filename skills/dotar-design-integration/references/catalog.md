@@ -218,6 +218,11 @@ Every option an app configures, per package, in the order the customization roun
 - Default integration: leave it.
 - Ask: Keep the menu's dark background behind the open app?
 
+### `DotarMenuShell.closeOnSwipe`
+- Default: `true`: with the menu open, a swipe left (on the menu or the app) closes it; the app follows the finger and springs back when the swipe falls short of half the way and was not flung (`DotarShell.swipeCloseFraction`, `DotarShell.swipeCloseVelocity`). A swipe right does nothing; a tap on the app still closes it.
+- Default integration: leave it. The Android back gesture (swipe right from the edge) belongs to the app's `PopScope`, not to the shell.
+- Ask: Close the open menu with a swipe left, or only with a tap on the app?
+
 ## dotar_widgets: bottom bar
 
 ### Integration: bottom bar

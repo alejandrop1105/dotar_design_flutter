@@ -76,6 +76,11 @@ void main() {
     expect(DotarShell.rotation, 0.1745);
   });
 
+  test('swipe to close the shell', () {
+    expect(DotarShell.swipeCloseFraction, 0.5);
+    expect(DotarShell.swipeCloseVelocity, 365);
+  });
+
   test('bottom bars', () {
     expect(DotarColors.barShadow, const Color(0x1A0F172A));
     expect(DotarOpacity.inactive, 0.5);

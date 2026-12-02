@@ -38,4 +38,12 @@ abstract final class DotarShell {
 
   /// Its tilt in radians, ~10°.
   static const rotation = 0.1745;
+
+  /// A swipe left that brings the open app at least this fraction of the way
+  /// back closes the menu when it lets go.
+  static const swipeCloseFraction = 0.5;
+
+  /// A swipe left released at least this fast, in logical pixels per second,
+  /// closes the menu however short it was. Flutter's drawer uses the same.
+  static const swipeCloseVelocity = 365.0;
 }

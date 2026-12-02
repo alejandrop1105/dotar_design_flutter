@@ -15,7 +15,10 @@ void main() {
     pressed = 0;
   });
 
-  Future<void> pumpShell(WidgetTester tester) async {
+  Future<void> pumpShell(
+    WidgetTester tester, {
+    bool closeOnSwipe = true,
+  }) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -31,6 +34,7 @@ void main() {
         ),
         home: DotarMenuShell(
           controller: controller,
+          closeOnSwipe: closeOnSwipe,
           menu: const DotarMenu(),
           // The whole app is one button, so it can be pressed wherever it
           // still shows when the menu pushes it aside.
@@ -152,6 +156,95 @@ void main() {
     expect(appTransform(), findsNothing);
   });
 
+  group('a swipe left closes the open menu (DEAM Preventa)', () {
+    /// The open app's slide right, read off its transform.
+    double appSlide(WidgetTester tester) => tester
+        .widget<Transform>(appTransform().first)
+        .transform
+        .getTranslation()
+        .x;
+
+    Future<void> pumpOpen(
+      WidgetTester tester, {
+      bool closeOnSwipe = true,
+    }) async {
+      await pumpShell(tester, closeOnSwipe: closeOnSwipe);
+      controller.open();
+      await settle(tester);
+    }
+
+    testWidgets('starting on the open app', (tester) async {
+      await pumpOpen(tester);
+      await tester.dragFrom(onTheOpenApp, const Offset(-200, 0));
+      await settle(tester);
+      expect(controller.isOpen, isFalse);
+      expect(appTransform(), findsNothing);
+    });
+
+    testWidgets('starting on the menu', (tester) async {
+      await pumpOpen(tester);
+      await tester.dragFrom(const Offset(120, 400), const Offset(-150, 0));
+      await settle(tester);
+      expect(controller.isOpen, isFalse);
+      expect(appTransform(), findsNothing);
+    });
+
+    testWidgets('the app follows the finger while it drags', (tester) async {
+      await pumpOpen(tester);
+      final gesture = await tester.startGesture(onTheOpenApp);
+      await gesture.moveBy(const Offset(-30, 0));
+      await gesture.moveBy(const Offset(-50, 0));
+      await tester.pump();
+      expect(controller.isOpen, isTrue);
+      expect(appSlide(tester), lessThan(250));
+      expect(appSlide(tester), greaterThan(0));
+      await gesture.up();
+      await settle(tester);
+    });
+
+    testWidgets('a short, slow swipe leaves it open and the app springs '
+        'back', (tester) async {
+      await pumpOpen(tester);
+      await tester.timedDragFrom(
+        onTheOpenApp,
+        const Offset(-60, 0),
+        const Duration(seconds: 1),
+      );
+      await settle(tester);
+      expect(controller.isOpen, isTrue);
+      expect(appSlide(tester), moreOrLessEquals(250));
+    });
+
+    testWidgets('a short, fast flick closes it', (tester) async {
+      await pumpOpen(tester);
+      await tester.flingFrom(onTheOpenApp, const Offset(-60, 0), 1000);
+      await settle(tester);
+      expect(controller.isOpen, isFalse);
+    });
+
+    testWidgets('a swipe right does nothing', (tester) async {
+      await pumpOpen(tester);
+      await tester.dragFrom(const Offset(120, 400), const Offset(150, 0));
+      await settle(tester);
+      expect(controller.isOpen, isTrue);
+      expect(appSlide(tester), moreOrLessEquals(250));
+    });
+
+    testWidgets('closeOnSwipe: false keeps it open; a tap still closes it', (
+      tester,
+    ) async {
+      await pumpOpen(tester, closeOnSwipe: false);
+      await tester.dragFrom(onTheOpenApp, const Offset(-200, 0));
+      await settle(tester);
+      expect(controller.isOpen, isTrue);
+      expect(appSlide(tester), moreOrLessEquals(250));
+
+      await tester.tapAt(onTheOpenApp);
+      await settle(tester);
+      expect(controller.isOpen, isFalse);
+    });
+  });
+
   testWidgets('the app takes no input while the menu is open', (tester) async {
     await pumpShell(tester);
     controller.open();
@@ -235,8 +328,9 @@ void main() {
                   ),
                   body: Center(
                     child: TextButton(
-                      onPressed: () => ScaffoldMessenger.of(context)
-                          .showSnackBar(const SnackBar(content: Text('saved'))),
+                      onPressed: () => ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(const SnackBar(content: Text('saved'))),
                       child: const Text('save'),
                     ),
                   ),
