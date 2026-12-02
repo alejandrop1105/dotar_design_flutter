@@ -1,19 +1,20 @@
 # The Dotar packages in an app's pubspec.yaml. Every package uses the same
-# ref: the newest v* tag, or main's commit SHA while no tag exists.
+# ref: the full commit SHA of the newest v* tag (never the tag name, which
+# fails pub get), or main's commit SHA while no tag exists.
 # Once packages/dotar_ui exists, depend on it alone instead.
 dependencies:
   dotar_theme:
     git:
       url: https://github.com/alejandrop1105/dotar_design_flutter.git
       path: packages/dotar_theme
-      ref: <ref>
+      ref: <sha> # vX.Y.Z
   dotar_menu:
     git:
       url: https://github.com/alejandrop1105/dotar_design_flutter.git
       path: packages/dotar_menu
-      ref: <ref>
+      ref: <sha> # vX.Y.Z
   dotar_widgets:
     git:
       url: https://github.com/alejandrop1105/dotar_design_flutter.git
       path: packages/dotar_widgets
-      ref: <ref>
+      ref: <sha> # vX.Y.Z

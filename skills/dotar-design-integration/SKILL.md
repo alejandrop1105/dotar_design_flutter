@@ -4,7 +4,7 @@ description: "Trigger: integrá/usá el diseño Dotar, dotar_design* dependency/
 license: MIT
 metadata:
   author: "alejandrop1105"
-  version: "1.3"
+  version: "1.4"
 ---
 
 ## Activation Contract
@@ -19,7 +19,7 @@ Load this skill when, in a Flutter app:
 ## Hard Rules
 
 - The packages come only from `https://github.com/alejandrop1105/dotar_design_flutter.git`, public: `flutter pub get` needs no credentials. Add them as in `assets/dependency.yaml`: git `url`, `path: packages/<package>`, and one `ref` shared by every Dotar package (they version in lockstep).
-- `ref` is the newest `v*` tag from `git ls-remote --tags <url>`; with no tag, the commit SHA of `refs/heads/main` from `git ls-remote <url>`. Never a branch name.
+- `ref` is a full commit SHA, never a tag or branch name: the commit of the newest `v*` tag (its peeled `refs/tags/vX.Y.Z^{}` line in `git ls-remote --tags <url>`), with a `# vX.Y.Z` comment; with no tag, the SHA of `refs/heads/main`. A tag name fails `pub get` when the app depends on `dotar_theme` or `dotar_tokens` directly: the packages reach each other by path, which pub pins to the commit, not the tag.
 - Read the catalog of the version the app resolves, never from memory: in `.dart_tool/package_config.json`, take the `rootUri` of a package from the `dotar_design_flutter` checkout, go up to the checkout root, and read `skills/dotar-design-integration/references/catalog.md` there. Use this skill's `references/catalog.md` only when that file is missing, and say so.
 - Configure only through the packages' public parameters. Never edit, copy or fork package code.
 - Integration asks no questions: it applies each entry's **Default integration**. Only the customization round asks.

@@ -1,6 +1,10 @@
 # Changelog
 
-Every package in this workspace shares one version, and each release is a `v*` tag. Pin all of them to the same `ref`.
+Every package in this workspace shares one version, and each release is a `v*` tag. Pin all of them to the same `ref`: the full commit SHA of the tag, not the tag name. With a tag name, `pub get` fails for an app that depends on `dotar_theme` or `dotar_tokens` directly, because the packages reach each other by path and pub pins those to the commit.
+
+| Version | Tag | Commit |
+|---|---|---|
+| 0.3.0 | `v0.3.0` | `7262c639553c026fb33b2d25476cacdc76edbfb3` |
 
 ## 0.3.0
 
