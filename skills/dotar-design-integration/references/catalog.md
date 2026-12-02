@@ -223,6 +223,11 @@ Every option an app configures, per package, in the order the customization roun
 - Default integration: leave it. The Android back gesture (swipe right from the edge) belongs to the app's `PopScope`, not to the shell.
 - Ask: Close the open menu with a swipe left, or only with a tap on the app?
 
+### `DotarMenuShell.openOnSwipe`
+- Default: `true`: with the menu closed, a swipe right on the app opens it; the app follows the finger and opens when the swipe passes half the way or is flung right, otherwise it springs back (`DotarShell.swipeCloseFraction`, `DotarShell.swipeCloseVelocity`). A swipe left does nothing. A horizontal scrollable inside the app keeps its own drags.
+- Default integration: leave it.
+- Ask: Open the menu with a swipe right, or only with the button?
+
 ## dotar_widgets: bottom bar
 
 ### Integration: bottom bar

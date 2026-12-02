@@ -18,6 +18,8 @@ void main() {
   Future<void> pumpShell(
     WidgetTester tester, {
     bool closeOnSwipe = true,
+    bool? openOnSwipe,
+    Widget? app,
   }) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
@@ -35,29 +37,32 @@ void main() {
         home: DotarMenuShell(
           controller: controller,
           closeOnSwipe: closeOnSwipe,
+          openOnSwipe: openOnSwipe ?? true,
           menu: const DotarMenu(),
           // The whole app is one button, so it can be pressed wherever it
           // still shows when the menu pushes it aside.
-          child: Scaffold(
-            body: InkWell(
-              onTap: () => pressed++,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('app'),
-                    Builder(
-                      builder: (context) => TextButton(
-                        onPressed: () =>
-                            DotarMenuController.of(context).toggle(),
-                        child: const Text('menu'),
-                      ),
+          child:
+              app ??
+              Scaffold(
+                body: InkWell(
+                  onTap: () => pressed++,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('app'),
+                        Builder(
+                          builder: (context) => TextButton(
+                            onPressed: () =>
+                                DotarMenuController.of(context).toggle(),
+                            child: const Text('menu'),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
         ),
       ),
     );
@@ -242,6 +247,100 @@ void main() {
       await tester.tapAt(onTheOpenApp);
       await settle(tester);
       expect(controller.isOpen, isFalse);
+    });
+  });
+
+  group('a swipe right opens the closed menu', () {
+    double appSlide(WidgetTester tester) => tester
+        .widget<Transform>(appTransform().first)
+        .transform
+        .getTranslation()
+        .x;
+
+    const onTheApp = Offset(100, 400);
+
+    testWidgets('the app follows the finger and it opens past half the '
+        'way', (tester) async {
+      await pumpShell(tester);
+      final gesture = await tester.startGesture(onTheApp);
+      await gesture.moveBy(const Offset(30, 0));
+      await gesture.moveBy(const Offset(50, 0));
+      await tester.pump();
+      expect(controller.isOpen, isFalse);
+      expect(appSlide(tester), greaterThan(0));
+      expect(appSlide(tester), lessThan(250));
+      expect(find.byType(DotarMenu), findsOneWidget);
+      await gesture.moveBy(const Offset(150, 0));
+      await gesture.up();
+      await settle(tester);
+      expect(controller.isOpen, isTrue);
+      expect(appSlide(tester), moreOrLessEquals(250));
+    });
+
+    testWidgets('a short, slow swipe springs back closed', (tester) async {
+      await pumpShell(tester);
+      await tester.timedDragFrom(
+        onTheApp,
+        const Offset(60, 0),
+        const Duration(seconds: 1),
+      );
+      await settle(tester);
+      expect(controller.isOpen, isFalse);
+      expect(appTransform(), findsNothing);
+      expect(find.byType(DotarMenu), findsNothing);
+    });
+
+    testWidgets('a short, fast flick opens it', (tester) async {
+      await pumpShell(tester);
+      await tester.flingFrom(onTheApp, const Offset(60, 0), 1000);
+      await settle(tester);
+      expect(controller.isOpen, isTrue);
+    });
+
+    testWidgets('a swipe left does nothing', (tester) async {
+      await pumpShell(tester);
+      await tester.flingFrom(
+        const Offset(300, 400),
+        const Offset(-200, 0),
+        1000,
+      );
+      await settle(tester);
+      expect(controller.isOpen, isFalse);
+      expect(appTransform(), findsNothing);
+    });
+
+    testWidgets('openOnSwipe: false keeps it closed', (tester) async {
+      await pumpShell(tester, openOnSwipe: false);
+      await tester.dragFrom(onTheApp, const Offset(250, 0));
+      await settle(tester);
+      expect(controller.isOpen, isFalse);
+      expect(appTransform(), findsNothing);
+    });
+
+    testWidgets('a horizontal scrollable inside the app keeps its own '
+        'drag', (tester) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await pumpShell(
+        tester,
+        app: Scaffold(
+          body: ListView(
+            controller: scroll,
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (var i = 0; i < 20; i++)
+                SizedBox(width: 100, child: Text('chip $i')),
+            ],
+          ),
+        ),
+      );
+      scroll.jumpTo(600);
+      await tester.pump();
+      await tester.dragFrom(const Offset(200, 20), const Offset(150, 0));
+      await settle(tester);
+      expect(scroll.offset, lessThan(600));
+      expect(controller.isOpen, isFalse);
+      expect(appTransform(), findsNothing);
     });
   });
 

@@ -9,11 +9,13 @@ import 'dotar_menu_controller.dart';
 /// over [duration] with [curve]. Closed, the app is drawn as it is, with no
 /// transform; open, it takes no input and a tap on it closes the menu.
 ///
-/// Open, a swipe left on the menu or on the app closes it too
-/// ([closeOnSwipe]): the app follows the finger and, on release, closes when it came back at
-/// least [DotarShell.swipeCloseFraction] of the way or was flung left at
-/// [DotarShell.swipeCloseVelocity], and springs back open otherwise. A swipe
-/// right does nothing.
+/// Both gestures are on by default. Open, a swipe left on the menu or on the
+/// app closes it ([closeOnSwipe]): the app follows the finger and, on release,
+/// closes when it came back at least [DotarShell.swipeCloseFraction] of the
+/// way or was flung left at [DotarShell.swipeCloseVelocity], and springs back
+/// open otherwise. Closed, a swipe right on the app opens it the same way
+/// ([openOnSwipe]), and a swipe left does nothing. A horizontal scrollable
+/// inside the app keeps winning its own drags.
 ///
 /// [controller] opens and closes it, and the shell hands it down to [menu]
 /// and [child] through a [DotarMenuScope].
@@ -32,6 +34,7 @@ class DotarMenuShell extends StatefulWidget {
     this.borderRadius = DotarRadii.shell,
     this.backgroundColor = DotarColors.surfaceDeep,
     this.closeOnSwipe = true,
+    this.openOnSwipe = true,
   });
 
   final DotarMenuController controller;
@@ -68,6 +71,9 @@ class DotarMenuShell extends StatefulWidget {
   /// Whether a swipe left closes the open menu.
   final bool closeOnSwipe;
 
+  /// Whether a swipe right on the app opens the closed menu.
+  final bool openOnSwipe;
+
   @override
   State<DotarMenuShell> createState() => _DotarMenuShellState();
 }
@@ -76,6 +82,9 @@ class _DotarMenuShellState extends State<DotarMenuShell>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
   late final CurvedAnimation _animation;
+
+  /// A finger is moving the app, so the menu behind has to be built.
+  bool _dragging = false;
 
   @override
   void initState() {
@@ -133,7 +142,15 @@ class _DotarMenuShellState extends State<DotarMenuShell>
     if (status == AnimationStatus.dismissed) setState(() {});
   }
 
-  void _onDragStart(DragStartDetails details) => _animationController.stop();
+  void _onDragStart(DragStartDetails details) {
+    _animationController.stop();
+    setState(() => _dragging = true);
+  }
+
+  void _onDragCancel() {
+    setState(() => _dragging = false);
+    _animate();
+  }
 
   /// Moves the app with the finger: [slide] px of drag is the whole way.
   void _onDragUpdate(DragUpdateDetails details) {
@@ -146,11 +163,21 @@ class _DotarMenuShellState extends State<DotarMenuShell>
     final velocity = details.primaryVelocity ?? 0.0;
     final flungLeft = velocity <= -DotarShell.swipeCloseVelocity;
     final flungRight = velocity >= DotarShell.swipeCloseVelocity;
-    final farEnough = _animation.value <= 1.0 - DotarShell.swipeCloseFraction;
-    if (flungLeft || (farEnough && !flungRight)) {
-      widget.controller.close();
+    setState(() => _dragging = false);
+    if (widget.controller.isOpen) {
+      final farEnough = _animation.value <= 1.0 - DotarShell.swipeCloseFraction;
+      if (flungLeft || (farEnough && !flungRight)) {
+        widget.controller.close();
+      } else {
+        _animate();
+      }
     } else {
-      _animate();
+      final farEnough = _animation.value >= DotarShell.swipeCloseFraction;
+      if (flungRight || (farEnough && !flungLeft)) {
+        widget.controller.open();
+      } else {
+        _animate();
+      }
     }
   }
 
@@ -174,7 +201,7 @@ class _DotarMenuShellState extends State<DotarMenuShell>
   @override
   Widget build(BuildContext context) {
     final isOpen = widget.controller.isOpen;
-    final swipes = isOpen && widget.closeOnSwipe;
+    final swipes = isOpen ? widget.closeOnSwipe : widget.openOnSwipe;
     return DotarMenuScope(
       controller: widget.controller,
       // A Material, not a Scaffold: the app's own Scaffold has to be the
@@ -182,18 +209,20 @@ class _DotarMenuShellState extends State<DotarMenuShell>
       // shell's, over the app's bottom bar.
       child: Material(
         color: widget.backgroundColor,
-        // Closed, no drag recognizer competes with the app's own gestures.
+        // With both swipes off, no drag recognizer competes with the app's
+        // own gestures.
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
           onHorizontalDragStart: swipes ? _onDragStart : null,
           onHorizontalDragUpdate: swipes ? _onDragUpdate : null,
           onHorizontalDragEnd: swipes ? _onDragEnd : null,
-          onHorizontalDragCancel: swipes ? _animate : null,
+          onHorizontalDragCancel: swipes ? _onDragCancel : null,
           child: Stack(
             children: [
               // The menu behind, hidden while the menu is closed.
               Visibility(
-                visible: isOpen || _animationController.isAnimating,
+                visible:
+                    isOpen || _dragging || _animationController.isAnimating,
                 child: widget.menu,
               ),
               // The app, scaled and moved aside.

@@ -6,6 +6,11 @@ Every package in this workspace shares one version, and each release is a `v*` t
 |---|---|---|
 | 0.3.0 | `v0.3.0` | `7262c639553c026fb33b2d25476cacdc76edbfb3` |
 
+## Unreleased
+
+### dotar_menu
+- `DotarMenuShell.openOnSwipe` (default `true`): with the menu closed, a swipe right on the app opens it, following the finger like the swipe left that closes it. It is on by default, so an app upgrading gets the gesture without changing code; pass `openOnSwipe: false` to keep the menu opening only by its button. A swipe left with the menu closed does nothing, and horizontal scrollables inside the app keep their own drags.
+
 ## 0.3.0
 
 First release from this workspace. It replaces `dotar_flutter_menu` (last tag `v0.2.2`); that repository is unchanged, so apps pinned to it keep working until they move.
