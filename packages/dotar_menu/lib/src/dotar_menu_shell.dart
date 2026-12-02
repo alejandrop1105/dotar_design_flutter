@@ -86,6 +86,12 @@ class _DotarMenuShellState extends State<DotarMenuShell>
   /// A finger is moving the app, so the menu behind has to be built.
   bool _dragging = false;
 
+  /// Closed, the app is built bare; moving, inside the transform. A global
+  /// key lets Flutter move its subtree between the two, with its State,
+  /// instead of unmounting it: one constant structure would need the
+  /// transform's layers painted at rest too.
+  final _appKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -271,13 +277,16 @@ class _DotarMenuShellState extends State<DotarMenuShell>
                     ),
                   );
                 },
-                child: GestureDetector(
-                  onTap: isOpen ? widget.controller.close : null,
-                  child: AbsorbPointer(
-                    absorbing: isOpen,
-                    // A container stops the BlockSemantics of the app's route
-                    // barriers here, before it drops the menu painted below.
-                    child: Semantics(container: true, child: widget.child),
+                child: KeyedSubtree(
+                  key: _appKey,
+                  child: GestureDetector(
+                    onTap: isOpen ? widget.controller.close : null,
+                    child: AbsorbPointer(
+                      absorbing: isOpen,
+                      // A container stops the BlockSemantics of the app's route
+                      // barriers here, before it drops the menu painted below.
+                      child: Semantics(container: true, child: widget.child),
+                    ),
                   ),
                 ),
               ),

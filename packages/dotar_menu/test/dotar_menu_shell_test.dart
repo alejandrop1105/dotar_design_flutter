@@ -344,6 +344,57 @@ void main() {
     });
   });
 
+  group("the app's State survives the menu moving", () {
+    late int inits;
+
+    Future<void> pumpStateful(WidgetTester tester) async {
+      inits = 0;
+      await pumpShell(
+        tester,
+        app: Scaffold(body: _Stateful(onInit: () => inits++)),
+      );
+      await tester.tap(find.byType(_Stateful));
+      await tester.pump();
+      expect(find.text('count 1'), findsOneWidget);
+    }
+
+    testWidgets('a short swipe right that springs back', (tester) async {
+      await pumpStateful(tester);
+      await tester.timedDragFrom(
+        const Offset(100, 400),
+        const Offset(60, 0),
+        const Duration(seconds: 1),
+      );
+      await settle(tester);
+      expect(controller.isOpen, isFalse);
+      expect(find.text('count 1'), findsOneWidget);
+      expect(inits, 1);
+    });
+
+    testWidgets('swipe open, then swipe closed', (tester) async {
+      await pumpStateful(tester);
+      await tester.dragFrom(const Offset(100, 400), const Offset(250, 0));
+      await settle(tester);
+      expect(controller.isOpen, isTrue);
+      expect(find.text('count 1'), findsOneWidget);
+      await tester.dragFrom(onTheOpenApp, const Offset(-200, 0));
+      await settle(tester);
+      expect(controller.isOpen, isFalse);
+      expect(find.text('count 1'), findsOneWidget);
+      expect(inits, 1);
+    });
+
+    testWidgets('the controller opens and closes it', (tester) async {
+      await pumpStateful(tester);
+      controller.open();
+      await settle(tester);
+      controller.close();
+      await settle(tester);
+      expect(find.text('count 1'), findsOneWidget);
+      expect(inits, 1);
+    });
+  });
+
   testWidgets('the app takes no input while the menu is open', (tester) async {
     await pumpShell(tester);
     controller.open();
@@ -471,4 +522,28 @@ void main() {
       semantics.dispose();
     });
   });
+}
+
+class _Stateful extends StatefulWidget {
+  const _Stateful({required this.onInit});
+  final VoidCallback onInit;
+
+  @override
+  State<_Stateful> createState() => _StatefulState();
+}
+
+class _StatefulState extends State<_Stateful> {
+  var _count = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onInit();
+  }
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: () => setState(() => _count++),
+    child: Center(child: Text('count $_count')),
+  );
 }
