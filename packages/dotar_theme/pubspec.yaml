@@ -2,7 +2,7 @@ name: dotar_theme
 description: >-
   Dotar Soluciones' light and dark ThemeData, built from dotar_tokens, with
   Plus Jakarta Sans bundled so no app declares the font.
-version: 0.2.2
+version: 0.3.0
 publish_to: none
 repository: https://github.com/alejandrop1105/dotar_design_flutter
 resolution: workspace

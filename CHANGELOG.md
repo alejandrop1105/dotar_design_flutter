@@ -1,0 +1,27 @@
+# Changelog
+
+Every package in this workspace shares one version, and each release is a `v*` tag. Pin all of them to the same `ref`.
+
+## 0.3.0
+
+First release from this workspace. It replaces `dotar_flutter_menu` (last tag `v0.2.2`); that repository is unchanged, so apps pinned to it keep working until they move.
+
+### dotar_tokens (new)
+- Role-named design tokens: colors, typography, spacing, sizes, radii, elevation, opacity, motion and the shell geometry.
+- `DotarSizes.perCentimeter`, to give sizes in centimeters (`3 * DotarSizes.perCentimeter`).
+- `DotarShell.swipeCloseFraction` and `DotarShell.swipeCloseVelocity`, the thresholds for swiping the menu closed.
+
+### dotar_theme (new)
+- `DotarTheme.light` and `DotarTheme.dark`, built from the app's brand color (default `#18549C`), with the bundled fonts.
+- `DotarTheme.onBrand`, the readable color on top of a brand.
+
+### dotar_menu
+- The menu and shell from `dotar_flutter_menu` 0.2.2, unchanged on screen, now drawn with the tokens.
+- `DotarMenuShell.closeOnSwipe` (default `true`): with the menu open, a swipe left closes it.
+
+### dotar_widgets (new)
+- `DotarBottomBar` with two layouts: `curved` (DEAM-Resto) and `pill` (InvoiceLens).
+- `DotarAnimatedNumber`: a number that counts to each new value, as DEAM-Resto's totals do, with an optional `maxWidth`.
+
+### Integration skill
+- `skills/dotar-design-integration`: adds the packages from GitHub, applies the defaults, and runs a round of questions on "personalizar Dotar". Its catalog lists every option, and a test keeps it in step with the code.
