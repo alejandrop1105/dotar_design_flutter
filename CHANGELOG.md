@@ -5,6 +5,12 @@ Every package in this workspace shares one version, and each release is a `v*` t
 | Version | Tag | Commit |
 |---|---|---|
 | 0.3.0 | `v0.3.0` | `7262c639553c026fb33b2d25476cacdc76edbfb3` |
+| 0.4.0 | `v0.4.0` | `0f37b16f97e353e181990928bec383775149fc19` |
+
+## 0.5.0
+
+### dotar_menu
+- `DotarMenuShell.bottomBar`: the app's bottom navigation, given once to the shell and shown over the bottom of every screen. The app runs behind the bar, so the curve of a curved `DotarBottomBar` shows the screen instead of a solid background; the app reads the bar's height as its bottom padding, its SnackBars rise above the bar, and the bar moves aside with the app when the menu opens. An app that draws its bar below the shell, in a `Column`, can drop that wrapper and its background and pass the bar here.
 
 ## 0.4.0
 

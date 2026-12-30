@@ -19,6 +19,11 @@ import 'dotar_menu_controller.dart';
 ///
 /// [controller] opens and closes it, and the shell hands it down to [menu]
 /// and [child] through a [DotarMenuScope].
+///
+/// A [bottomBar] given here sits over the bottom of the app on every screen
+/// and moves aside with it: the app runs behind the bar, so whatever the bar
+/// leaves transparent, such as the curve of a curved `DotarBottomBar`, shows
+/// the screen and not a solid background.
 class DotarMenuShell extends StatefulWidget {
   const DotarMenuShell({
     super.key,
@@ -35,6 +40,7 @@ class DotarMenuShell extends StatefulWidget {
     this.backgroundColor = DotarColors.surfaceDeep,
     this.closeOnSwipe = true,
     this.openOnSwipe = true,
+    this.bottomBar,
   });
 
   final DotarMenuController controller;
@@ -73,6 +79,12 @@ class DotarMenuShell extends StatefulWidget {
 
   /// Whether a swipe right on the app opens the closed menu.
   final bool openOnSwipe;
+
+  /// The app's bottom navigation, usually a `DotarBottomBar`, shown over
+  /// the bottom of [child] on every screen. [child] runs behind it and reads
+  /// the bar's height as its bottom padding (`MediaQuery.paddingOf`), so
+  /// lists scroll clear of it and SnackBars rise above it. Null leaves it out.
+  final Widget? bottomBar;
 
   @override
   State<DotarMenuShell> createState() => _DotarMenuShellState();
@@ -204,6 +216,20 @@ class _DotarMenuShellState extends State<DotarMenuShell>
     return (low + high) / 2;
   }
 
+  /// [DotarMenuShell.child], under its bar when there is one. The Scaffold's
+  /// `extendBody` runs the child behind the bar and pads it by the bar's
+  /// height; as the app's outermost Scaffold, it also shows the app's
+  /// SnackBars above the bar.
+  Widget get _app {
+    final bar = widget.bottomBar;
+    if (bar == null) return widget.child;
+    return Scaffold(
+      extendBody: true,
+      body: widget.child,
+      bottomNavigationBar: bar,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isOpen = widget.controller.isOpen;
@@ -285,7 +311,7 @@ class _DotarMenuShellState extends State<DotarMenuShell>
                       absorbing: isOpen,
                       // A container stops the BlockSemantics of the app's route
                       // barriers here, before it drops the menu painted below.
-                      child: Semantics(container: true, child: widget.child),
+                      child: Semantics(container: true, child: _app),
                     ),
                   ),
                 ),
