@@ -228,10 +228,15 @@ Every option an app configures, per package, in the order the customization roun
 - Default integration: leave it.
 - Ask: Open the menu with a swipe right, or only with the button?
 
+### `DotarMenuShell.bottomBar`
+- Default: none.
+- Default integration: the app's `DotarBottomBar` when the shell covers the screens that show it, so the page runs behind its curve on all of them and the bar moves aside with the app; see Integration: bottom bar.
+- Ask: never.
+
 ## dotar_widgets: bottom bar
 
 ### Integration: bottom bar
-- Default integration: when the app already has a bottom navigation (`BottomNavigationBar`, `NavigationBar` or its own), replace it with one `DotarBottomBar` keeping its tabs, their order and their navigation; otherwise none. With the curved layout, give that `Scaffold` `extendBody: true` so the page shows behind the curve.
+- Default integration: when the app already has a bottom navigation (`BottomNavigationBar`, `NavigationBar` or its own), replace it with one `DotarBottomBar` keeping its tabs, their order and their navigation; otherwise none. With the curved layout, the page has to run behind the bar to show through the curve: when the app has a `DotarMenuShell`, pass the bar as its `bottomBar`; otherwise give the bar's `Scaffold` `extendBody: true`. Never put the bar below the page in a `Column` over a solid background: the curve then shows that background.
 - Ask: Should the app have a bottom bar? On which screens?
 
 ### `DotarBottomBar.style`

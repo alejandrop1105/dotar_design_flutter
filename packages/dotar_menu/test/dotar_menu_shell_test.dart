@@ -522,6 +522,100 @@ void main() {
       semantics.dispose();
     });
   });
+
+  group('with a bottomBar given to the shell (DEAM Preventa)', () {
+    const pageKey = Key('page');
+    const barKey = Key('bar');
+    late int barTaps;
+    late EdgeInsets pagePadding;
+
+    setUp(() => barTaps = 0);
+
+    Future<void> pumpApp(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DotarMenuShell(
+            controller: controller,
+            menu: const DotarMenu(),
+            // A curved bar is transparent above its curve, like this one.
+            bottomBar: SizedBox(
+              key: barKey,
+              height: 65,
+              child: InkWell(onTap: () => barTaps++),
+            ),
+            child: Scaffold(
+              key: pageKey,
+              body: Builder(
+                builder: (context) {
+                  pagePadding = MediaQuery.paddingOf(context);
+                  return Center(
+                    child: TextButton(
+                      onPressed: () => ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(const SnackBar(content: Text('saved'))),
+                      child: const Text('save'),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('the page runs behind the bar, so it shows through the '
+        "bar's curve, and is told the bar covers its bottom", (tester) async {
+      await pumpApp(tester);
+
+      expect(
+        tester.getRect(find.byKey(pageKey)),
+        const Rect.fromLTWH(0, 0, 400, 800),
+      );
+      expect(
+        tester.getRect(find.byKey(barKey)),
+        const Rect.fromLTWH(0, 735, 400, 65),
+      );
+      expect(pagePadding.bottom, 65);
+    });
+
+    testWidgets("the app's SnackBar sits above the bar, and the bar takes "
+        'taps', (tester) async {
+      await pumpApp(tester);
+
+      await tester.tap(find.text('save'));
+      await settle(tester);
+
+      expect(find.text('saved'), findsOneWidget);
+      expect(
+        tester.getRect(find.byType(SnackBar)).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byKey(barKey)).top),
+      );
+      await tester.tap(find.byKey(barKey));
+      expect(barTaps, 1);
+    });
+
+    testWidgets('the bar moves aside with the app when the menu opens', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      controller.open();
+      await settle(tester);
+
+      expect(
+        find.ancestor(of: find.byKey(barKey), matching: find.byType(Transform)),
+        findsWidgets,
+      );
+      expect(
+        tester.getRect(find.byKey(barKey)).left,
+        greaterThan(tester.getRect(find.byKey(barKey)).width * 0.5),
+      );
+    });
+  });
 }
 
 class _Stateful extends StatefulWidget {

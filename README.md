@@ -15,6 +15,17 @@ The migration from [`dotar_flutter_menu`](https://github.com/alejandrop1105/dota
 
 More packages (`dotar_motion`, `dotar_ui`) arrive in the next phases of the plan.
 
+With the side menu, give the bar to the shell once instead: it keeps the page behind the curve on every screen.
+
+```dart
+DotarMenuShell(
+  controller: menuController,
+  menu: DotarMenu(items: entries),
+  bottomBar: DotarBottomBar(items: tabs, currentIndex: index, onTap: goToTab),
+  child: page,
+)
+```
+
 ```dart
 Scaffold(
   extendBody: true, // the curved bar shows the page behind its curve
