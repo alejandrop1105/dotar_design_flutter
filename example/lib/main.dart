@@ -126,7 +126,7 @@ class _PreviewHomeState extends State<PreviewHome> {
             isDark: isDark,
             onChanged: widget.onModeChanged,
           ),
-          version: '0.4.0',
+          version: '0.5.0',
         ),
         child: Scaffold(
           appBar: AppBar(
